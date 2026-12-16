@@ -55,7 +55,8 @@ sucht dann Lösungen, die möglichst wenige Wochenstunden anders vergeben.
 - **Blatt:** frei benannt, im Aufbau von `KlassenUV` (Lehrer, Fach, Klasse(n), optional
   Ignore (i)) oder von `Klassen` (Klasse, Fach, Lehrer (L1) – ersatzweise Lehrer oder Fix).
   Zuordnung je Klasse + Fach wie beim Untis-Import (`Referenz.Zuordnen`).
-- **Parameter** (Blatt `Parameter`, nur über das Label gefunden): `Bestandsverteilung (Blatt)`
+- **Parameter** (Blatt `Parameter`, nur über das Label gefunden; in `Beispieldatei.xlsm` schon
+  am Ende des Blatts vorhanden): `Bestandsverteilung (Blatt)`
   und `CP-SAT Abweichungs-Strafe (Score/Std)` (Standard 30, 0 = nur auswerten); im Editor
   Kategorie „6 Bestandsverteilung“, in der Konsole `--bestand <Blatt>` und
   `--bestand-gewicht <n>`.
