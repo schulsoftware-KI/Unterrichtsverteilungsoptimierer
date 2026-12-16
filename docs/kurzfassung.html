@@ -108,8 +108,12 @@ in „Lehrer Stamm Untis“ einfügen und „SollAnrechnungUebertragen“
 ausführen.</li>
 <li><strong>Lehrerliste prüfen:</strong> je Lehrkraft die Fächer („Fach
 1“ bis „Fach 20“, genau wie in „Klassen“ geschrieben) und die
-Klassenleitung; bei Bedarf „MaxUeberlast“/„MaxUnterlast“. Bei
-nummerierten Fächern reicht ein Eintrag wie „D G1“ für alle „D G…“.</li>
+Klassenleitung; „MaxUeberlast“/„MaxUnterlast“ nur füllen, wo eine feste
+Grenze gelten muss: Ein Wert gilt in CP-SAT immer hart, auch bei „Harte
+Toleranzgrenzen“ = 0; leere Zelle = keine Grenze, 0 = genau das Soll. In
+der Beispieldatei sind beide Spalten mit 1 vorbelegt – für eigene Daten
+leeren. Bei nummerierten Fächern reicht ein Eintrag wie „D G1“ für alle
+„D G…“.</li>
 <li><strong>Wünsche pflegen:</strong> im Blatt „Lehrerwünsche“: Klasse
 angeben, Fach optional (leer = alle Fächer der Klasse). Prio 1 =
 schwach, 3 = dringend; Anti-Wunsch Prio 3 = absolutes Verbot.</li>
@@ -359,8 +363,9 @@ starten</td>
 </tr>
 <tr class="even">
 <td>„ACHTUNG: CP-SAT: Keine zulässige Lösung“</td>
-<td>Harte Grenzen widersprechen sich: Harte Toleranzgrenzen auf 0 setzen
-oder MaxUeberlast/MaxUnterlast lockern</td>
+<td>Harte Untergrenzen sind nicht erfüllbar (Spalte MaxUnterlast oder
+Harte Toleranzgrenzen = 1); das Protokoll nennt die Lehrkräfte.
+MaxUnterlast leeren bzw. Harte Toleranzgrenzen auf 0 setzen</td>
 </tr>
 <tr class="odd">
 <td>„… innerhalb des Zeitlimits keine gültige Lösung“</td>

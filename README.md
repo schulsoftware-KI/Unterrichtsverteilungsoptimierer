@@ -231,7 +231,10 @@ fehlt. Erkannt werden (Groß-/Kleinschreibung, Umlaute, Leer- und Sonderzeichen 
 
 **Blatt `Lehrerliste`:** `Name`; `Fach 1` … `Fach 20`; `Klassenleitung`; `Soll-Anrechnungen`
 (auch „Soll-Anrechnung"/„Soll Anrechnung"); optional `MaxUeberlast`/`Max-Überlast` und
-`MaxUnterlast`/`Max-Unterlast` (an beliebiger Stelle).
+`MaxUnterlast`/`Max-Unterlast` (an beliebiger Stelle). Ein eingetragener Wert gilt in CP-SAT immer
+hart, unabhängig von „Harte Toleranzgrenzen“; leere Zelle = keine Grenze, 0 = genau das Soll. Die
+Beispieldatei belegt beide Spalten mit 1 vor. Ist das Modell unlösbar, nennt das Protokoll die
+Untergrenzen-Quelle und die Lehrkräfte, deren Untergrenze nicht erreichbar ist.
 
 **Blatt `Klassen`:** `Klasse`; `Fach`; `WSt` (auch „Wochenstunden"); `Fix`; `Wert`;
 `Lehrer (L1)` … `Lehrer (L4)` (Ergebnisspalten – werden gefunden oder, falls nicht vorhanden,
