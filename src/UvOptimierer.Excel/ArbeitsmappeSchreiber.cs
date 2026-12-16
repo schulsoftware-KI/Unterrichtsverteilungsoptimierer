@@ -99,7 +99,7 @@ public sealed class ArbeitsmappeSchreiber
             ws.Cell(z, wert).Value = w;
         }
 
-        Setze("toleranz", "Toleranz (Soll-Überschreitung)", p.Toleranz);
+        Setze("toleranz", "Toleranz (Soll-Abweichung)", p.Toleranz);
         Setze("klassenleitung", "Klassenleitung", p.ScoreKl);
         Setze("wunschprio3", "Wunsch Prio 3", p.ScoreW3);
         Setze("wunschprio2", "Wunsch Prio 2", p.ScoreW2);
