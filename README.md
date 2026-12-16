@@ -98,6 +98,11 @@ diese Datei automatisch und hängt sie zusammen mit Beispieldatei, Anleitungen u
 `UV_Vergleich.bas` an das Release. Jeder Pull Request wird über `.github/workflows/build.yml`
 gebaut und getestet.
 
+Ändern sich später nur Anleitungen oder Beispieldatei: *Actions → Release-Dateien → Run workflow*,
+bei „Tag“ das Release (z. B. `v2026.12.16`) und bei „Quelle“ `main` eintragen. Der Workflow ersetzt
+dann Anleitungen, Beispieldatei und VBA-Modul im Release; die Programmdatei bleibt unverändert,
+außer „Programmdatei neu bauen“ ist angehakt.
+
 ## Excel-Makro: UV-Vergleich mit Untis
 
 `vba/UV_Vergleich.bas` vergleicht die Untis-Unterrichtsverteilung (Blatt im Aufbau von
