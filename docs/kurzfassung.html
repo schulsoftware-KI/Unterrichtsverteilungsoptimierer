@@ -69,14 +69,14 @@ und Neueinstellungsoptimierung“ (Word)</a>.</p>
 <ul>
 <li>Windows und die Programmdatei „UvOptimierer.Ui.exe“ (<a
 href="https://github.com/schulsoftware-KI/Unterrichtsverteilungsoptimierer/releases">Download
-auf GitHub</a>). Sie bringt die .NET-Laufzeit und Google OR-Tools für das
-Standardverfahren CP-SAT mit und läuft ohne Installation.</li>
+auf GitHub</a>). Sie bringt die .NET-Laufzeit und Google OR-Tools für
+das Standardverfahren CP-SAT mit und läuft ohne Installation.</li>
 <li>Die Arbeitsmappe (.xlsm) mit den Blättern „KlassenUV“, „Klassen“,
 „Lehrerliste“, „Lehrer Stamm Untis“, „Lehrerwünsche“ und „Parameter“ –
 als Vorlage dient die anonymisierte <a
 href="https://github.com/schulsoftware-KI/Unterrichtsverteilungsoptimierer/raw/main/Beispieldatei.xlsm">Beispieldatei</a>.</li>
-<li>Nur wer das Programm selbst aus dem Quellcode baut, braucht das .NET 8
-SDK.</li>
+<li>Nur wer das Programm selbst aus dem Quellcode baut, braucht das .NET
+8 SDK.</li>
 <li>Das Programm findet die Spalten über die Überschriften in Zeile 1
 (Parameter über das Label in Spalte A). Spalten dürfen verschoben werden
 – jede Überschrift muss aber vorhanden und eindeutig sein.</li>
@@ -123,10 +123,10 @@ Verbesserung (L3/L4)</strong> setzen.</li>
 <li><strong>Optimieren</strong> klicken. Das Protokoll zeigt Score,
 unbesetzte Einträge, „vollständig ja/nein“ und die Dauer – bei Problemen
 eine Meldung „ACHTUNG“.</li>
-<li>Das Ergebnis steht in <strong>„&lt;Dateiname&gt;_Ergebnis.xlsm“</strong>
-im selben Ordner; die Ausgangsdatei bleibt unverändert. Jeder Lauf
-überschreibt diese Datei – ein Ergebnis, das bleiben soll, vorher
-umbenennen.</li>
+<li>Das Ergebnis steht in
+<strong>„&lt;Dateiname&gt;_Ergebnis.xlsm“</strong> im selben Ordner; die
+Ausgangsdatei bleibt unverändert. Jeder Lauf überschreibt diese Datei –
+ein Ergebnis, das bleiben soll, vorher umbenennen.</li>
 </ol>
 <table>
 <thead>
@@ -186,6 +186,23 @@ zeigt, wo sich Restüberlast sammelt.</li>
 <p>Das Blatt „Lehrerbelegung“ stellt die Lösungen 1 bis 4 je Lehrkraft
 nebeneinander. Passt eine Lösung noch nicht, Parameter anpassen
 (Abschnitt 5) und erneut optimieren.</p>
+<p><strong>Vergleich mit Untis (optional):</strong> Das Makro
+„UV_Vergleich_Erstellen“ zeigt, wo eine Lösung von der Untis-Verteilung
+abweicht. Einmalig die Datei <a
+href="https://github.com/schulsoftware-KI/Unterrichtsverteilungsoptimierer/raw/main/vba/UV_Vergleich.bas"><code>vba/UV_Vergleich.bas</code></a>
+aus dem Repository im VBA-Editor (Alt+F11) über Datei → Datei
+importieren einfügen. Die Untis-Tabelle „Unterricht-Alle“ mit allen
+Lehrkräften in ein Blatt im Aufbau von „KlassenUV“ kopieren, z. B.
+„KlassenUV_Untis“, dann Alt+F8 → „UV_Vergleich_Erstellen“.</p>
+<ul>
+<li>Blatt „UV_Vergleich“: je Klasse und Fach die Lösungsspalten farbig –
+grün gleich, orange geändert, blau neu besetzt, rot unbesetzt, grau
+offen, violett nur in einer Quelle.</li>
+<li>Blatt „UV_Vergleich_Lehrer“: je Lehrkraft „bleibt“, „neu“ und
+„abgegeben“, daneben die Bilanz mit Soll und Wert vorher/nachher.</li>
+<li>Sortieren nach Lehrern, Klassen oder Fächern über die Knöpfe auf den
+Blättern oder die Filterpfeile.</li>
+</ul>
 <h2 id="4-zurück-nach-untis">4. Zurück nach Untis</h2>
 <ol type="1">
 <li>In Untis die aktuelle Unterrichtsverteilung als
@@ -306,7 +323,6 @@ umbenennen</td>
 </tr>
 </tbody>
 </table>
-
     <div class="dl">
       <a class="btn" href="https://github.com/schulsoftware-KI/Unterrichtsverteilungsoptimierer/raw/main/Kurzfassung%20UV-Erstellung.docx">Kurzfassung als Word-Datei</a>
       <a class="btn ghost" href="https://github.com/schulsoftware-KI/Unterrichtsverteilungsoptimierer/raw/main/UV-%20und%20Neueinstellungsoptimierung.docx">Ausführliche Anleitung (Word)</a>
