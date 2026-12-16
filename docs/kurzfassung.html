@@ -62,7 +62,9 @@
 <p class="lead-p">Mit dem C#-Programm (UV-Optimierer) entsteht aus dem Untis-Export in
 vier Schritten eine regelkonforme Unterrichtsverteilung: Daten in Excel
 vorbereiten, im Programm optimieren, Diagnose prüfen, Lösung nach Untis
-zurückspielen. Ausführliche Erklärungen stehen in der Anleitung <a
+zurückspielen. Auf Wunsch bleibt die neue Verteilung dabei möglichst nah
+an einer bestehenden, z. B. an der bisherigen Untis-UV (Abschnitt 2).
+Ausführliche Erklärungen stehen in der Anleitung <a
 href="https://github.com/schulsoftware-KI/Unterrichtsverteilungsoptimierer/raw/main/UV-%20und%20Neueinstellungsoptimierung.docx">„UV-
 und Neueinstellungsoptimierung“ (Word)</a>.</p>
 <h2 id="voraussetzungen">Voraussetzungen</h2>
@@ -91,8 +93,9 @@ gelöscht oder durch „?“ ersetzt werden, das Blatt „KlassenUV“ kopieren
 (Rechtsklick auf das Blattregister → Verschieben oder kopieren → Kopie
 erstellen) und die Kopie z. B. „KlassenUV_Untis“ nennen. Sie enthält die
 vollständige Untis-Verteilung mit allen Lehrkräften und dient später als
-Vergleichsgrundlage für das Makro „UV_Vergleich_Erstellen“ (Abschnitt
-3).</li>
+Vergleichsgrundlage für das Makro „UV_Vergleich_Erstellen“ (Abschnitt 3)
+und als Bestandsverteilung, wenn die neue UV nah an der alten bleiben
+soll (Abschnitt 2).</li>
 <li><strong>Fixierungen festlegen:</strong> In „KlassenUV“ in der Spalte
 „Lehrer“ nur die fest vorgegebenen Lehrkräfte stehen lassen, alle
 anderen löschen oder durch „?“ ersetzen. Nicht benötigte Zeilen ganz
@@ -175,6 +178,36 @@ ein Ergebnis, das bleiben soll, vorher umbenennen.</li>
 sodass jeder Lauf nachvollziehbar bleibt. Die Nachverbesserung ist ein
 reiner Lastausgleich unter Wahrung aller harten Regeln; sie kann eine
 Lösung nicht verschlechtern.</p>
+<h3 id="nah-an-einer-bestehenden-verteilung-bleiben-optional">Nah an
+einer bestehenden Verteilung bleiben (optional)</h3>
+<p>CP-SAT kann zusätzlich zu allen Regeln eine bestehende Verteilung
+berücksichtigen, etwa die bisherige Untis-UV oder eine früher
+abgestimmte Lösung. Er sucht dann die Lösung, die möglichst wenige
+Wochenstunden anders vergibt, und ändert nur dort, wo es sich für
+Regeln, Besetzung oder Last lohnt.</p>
+<ol type="1">
+<li><strong>Bestand bereitstellen:</strong> am einfachsten die Sicherung
+„KlassenUV_Untis“ aus Abschnitt 1, Schritt 2. Möglich ist jedes Blatt im
+Aufbau von „KlassenUV“ oder von „Klassen“, z. B. eine Kopie von
+„Klassen“ aus einer früheren Ergebnisdatei.</li>
+<li><strong>Parameter setzen:</strong> im Blatt „Parameter“ zwei Zeilen
+ergänzen (Label in Spalte A, Wert in „Wert“) – oder im Programm über
+<strong>Parameter …</strong> → „6 Bestandsverteilung“:
+<ul>
+<li>„Bestandsverteilung (Blatt)“: Name des Blatts, z. B.
+KlassenUV_Untis</li>
+<li>„CP-SAT Abweichungs-Strafe (Score/Std)“: Strafe je anders vergebener
+Wochenstunde, Standard 30; höher = näher am Bestand, 0 = nur
+auswerten</li>
+</ul></li>
+<li><strong>Optimieren</strong> mit CP-SAT. Das Protokoll meldet je
+Lösung, wie viele Einträge vom Bestand abweichen; Abschnitt 5 der
+Diagnoseblätter listet jede Abweichung mit Klasse, Fach, Bestand und
+Lösung.</li>
+</ol>
+<p>Die Bestandsverteilung wirkt nur bei CP-SAT. Die Nachverbesserung
+(L3/L4) gleicht nur Last aus und kann sich wieder vom Bestand
+entfernen.</p>
 <h2 id="3-ergebnis-prüfen">3. Ergebnis prüfen</h2>
 <p>Eine Lösung ist brauchbar, wenn alle Stunden belegt sind und keine
 Lehrkraft außerhalb der Toleranz liegt. Das zeigen die Diagnoseblätter
@@ -189,6 +222,9 @@ in Ordnung.</li>
 Prio sind erfüllt, Verbote eingehalten.</li>
 <li><strong>Abschnitt 4 „Überlast-Verteilung nach Fachgruppe“</strong>
 zeigt, wo sich Restüberlast sammelt.</li>
+<li><strong>Abschnitt 5 „Abweichung von der Bestandsverteilung“</strong>
+(nur mit Bestand): Sind die Abweichungen nötig? Sonst die
+Abweichungs-Strafe erhöhen.</li>
 </ul>
 <p>Das Blatt „Lehrerbelegung“ stellt die Lösungen 1 bis 4 je Lehrkraft
 nebeneinander. Passt eine Lösung noch nicht, Parameter anpassen
@@ -283,26 +319,20 @@ Felder). Für den Einstieg genügen diese:</p>
 berücksichtigt davon nur Klassenleitung und Wünsche</td>
 <td>nach Schulwunsch</td>
 </tr>
+<tr class="odd">
+<td>Bestandsverteilung (Blatt)</td>
+<td>Blatt mit der bestehenden Verteilung (leer = aus), siehe Abschnitt
+2</td>
+<td>KlassenUV_Untis</td>
+</tr>
+<tr class="even">
+<td>CP-SAT Abweichungs-Strafe (Score/Std)</td>
+<td>Strafe je WSt, die anders vergeben wird als im Bestand (0 = nur
+auswerten)</td>
+<td>30</td>
+</tr>
 </tbody>
 </table>
-<p><strong>Nah am Bestand bleiben (optional, nur CP-SAT):</strong> Soll
-die neue UV möglichst wenig von einer bestehenden abweichen, im Blatt
-„Parameter“ zwei Zeilen ergänzen (Label in Spalte A, Wert in „Wert“) –
-oder im Programm über <strong>Parameter …</strong> → „6
-Bestandsverteilung“:</p>
-<ul>
-<li>„Bestandsverteilung (Blatt)“: Name des Blatts mit dem Bestand, z. B.
-die Sicherung „KlassenUV_Untis“ aus Abschnitt 1 (Aufbau wie „KlassenUV“
-oder wie „Klassen“).</li>
-<li>„CP-SAT Abweichungs-Strafe (Score/Std)“: Strafe je Wochenstunde, die
-anders vergeben wird als im Bestand. Standard 30; höher = näher am
-Bestand, 0 = nur auswerten.</li>
-</ul>
-<p>Alle Regeln bleiben gültig; geändert wird nur, wo es sich für Regeln,
-Besetzung oder Last lohnt. Das Protokoll zeigt die Zahl der
-Abweichungen, Abschnitt 5 der Diagnoseblätter listet jede einzelne. Die
-Nachverbesserung (L3/L4) gleicht nur Last aus und kann sich wieder vom
-Bestand entfernen.</p>
 <h2 id="häufige-probleme">Häufige Probleme</h2>
 <table>
 <thead>
