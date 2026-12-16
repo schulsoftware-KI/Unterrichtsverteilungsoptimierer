@@ -58,6 +58,7 @@
 
   .funcs{display:grid;grid-template-columns:repeat(2,1fr);gap:18px}
   .func{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:22px}
+  .func.wide{grid-column:1/-1}
   .func h3{font-size:1.15rem;margin:0 0 6px}
   .func p{margin:0;color:var(--muted);font-size:.97rem}
   .func .tag{font-family:var(--disp);font-size:.78rem;color:var(--teal);
@@ -136,7 +137,8 @@
       <p class="kicker">Unterrichtsverteilung · CP-SAT-Optimierung</p>
       <h1>UV-Optimierer</h1>
       <p class="lead">Verteilt Fächer und Klassen automatisch auf Lehrkräfte — mit
-        harten Regeln, ausgewogener Last und nachvollziehbaren Auswertungen.</p>
+        harten Regeln, ausgewogener Last und nachvollziehbaren Auswertungen. Auf Wunsch
+        bleibt die neue Verteilung möglichst nah an einer schon bestehenden UV.</p>
       <div class="cta-row">
         <a class="btn primary" href="https://github.com/schulsoftware-KI/Unterrichtsverteilungsoptimierer/releases/latest">Programm herunterladen</a>
         <a class="btn ghost" href="kurzfassung.html">Kurzanleitung lesen</a>
@@ -169,6 +171,16 @@
           und dokumentiert das Ergebnis als zusätzliche Verteilungen. Optional zuschaltbar, wenn
           „Nur beste Lösung“ abgewählt ist.</p>
         <span class="tag">Blatt: Klassen (Lehrer L3/L4) · Diagnose3/4</span>
+      </div>
+      <div class="func wide">
+        <h3>Nah an der bestehenden Verteilung</h3>
+        <p>CP-SAT kann eine neue Verteilung berechnen, die alle Regeln einhält und dabei
+          möglichst wenig von einer bestehenden UV abweicht — etwa von der laufenden Verteilung
+          aus Untis. Dazu im Blatt „Parameter“ das Blatt mit dem Bestand eintragen (z. B. die
+          Sicherung „KlassenUV_Untis“) und mit der Abweichungs-Strafe festlegen, wie stark jede
+          anders vergebene Wochenstunde zählt. Die Diagnose zählt die Abweichungen; das Makro
+          „UV-Vergleich“ markiert sie farbig, sortierbar nach Lehrkräften, Klassen und Fächern.</p>
+        <span class="tag">Blatt: Parameter (Bestandsverteilung, Abweichungs-Strafe) · Diagnose1, Abschnitt 5 · UV_Vergleich</span>
       </div>
       <div class="func">
         <h3>Bedarfsanalyse</h3>
@@ -208,7 +220,7 @@
     <div class="flow">
       <div class="step"><b>Import</b><span>Lehrer-Stammdaten und Unterrichtsverteilung aus Untis in die Arbeitsmappe einfügen.</span></div>
       <div class="step"><b>Aufbereiten</b><span>Soll-Anrechnungen berechnen, Fächer und Klassenleitungen ergänzen.</span></div>
-      <div class="step"><b>Optimieren</b><span>Datei wählen, „Optimieren“ klicken — das Ergebnis landet direkt in der Arbeitsmappe (vorher Sicherung „&lt;Datei&gt;_Sicherung.xlsm“), wahlweise in „&lt;Datei&gt;_Ergebnis.xlsm“.</span></div>
+      <div class="step"><b>Optimieren</b><span>Datei wählen, „Optimieren“ klicken — auf Wunsch nah an der bisherigen UV. Das Ergebnis landet direkt in der Arbeitsmappe (vorher Sicherung „&lt;Datei&gt;_Sicherung.xlsm“), wahlweise in „&lt;Datei&gt;_Ergebnis.xlsm“.</span></div>
       <div class="step"><b>Zurück nach Untis</b><span>Das Excel-Makro „GPU002_LehrerExport“ trägt die Lehrkräfte aus „Lehrer (L1)“ in die Untis-Datei GPU002.TXT ein; diese wieder importieren.</span></div>
     </div>
   </div>
