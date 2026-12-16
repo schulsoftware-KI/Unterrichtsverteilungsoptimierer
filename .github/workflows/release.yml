@@ -1,16 +1,29 @@
 name: Release-Dateien
 
-# Baut beim Veröffentlichen eines Releases die eigenständige Programmdatei
-# (Windows x64, läuft ohne installiertes .NET) und hängt sie zusammen mit
-# Beispieldatei, Anleitungen und VBA-Modul an das Release.
+# Beim Veröffentlichen eines Releases: baut die eigenständige Programmdatei
+# (Windows x64, läuft ohne installiertes .NET) aus dem Release-Tag und hängt sie
+# zusammen mit Beispieldatei, Anleitungen und VBA-Modul an das Release.
+#
+# Manuell (Actions → Release-Dateien → Run workflow): ersetzt die Dateien eines
+# bestehenden Releases durch den Stand eines Zweigs, z. B. nach Änderungen an den
+# Anleitungen. Die Programmdatei bleibt dabei unverändert, außer
+# „Programmdatei neu bauen“ ist angehakt.
 on:
   release:
     types: [published]
   workflow_dispatch:
     inputs:
       tag:
-        description: "Tag des Releases, an das die Dateien angehängt werden"
+        description: "Tag des Releases, dessen Dateien ersetzt werden (z. B. v2026.12.16)"
         required: true
+      quelle:
+        description: "Zweig oder Tag, aus dem Anleitungen, Beispieldatei und VBA-Modul kommen"
+        required: true
+        default: main
+      programm_neu_bauen:
+        description: "Programmdatei neu bauen (aus der Quelle oben)"
+        type: boolean
+        default: false
 
 permissions:
   contents: write
@@ -20,36 +33,51 @@ jobs:
     runs-on: windows-latest
     env:
       TAG: ${{ github.event.release.tag_name || inputs.tag }}
+      QUELLE: ${{ github.event.release.tag_name || inputs.quelle }}
+      BAUEN: ${{ github.event_name == 'release' || inputs.programm_neu_bauen }}
       GH_TOKEN: ${{ github.token }}
     steps:
       - uses: actions/checkout@v4
         with:
-          ref: ${{ env.TAG }}
+          ref: ${{ env.QUELLE }}
+
+      - name: Release prüfen
+        shell: pwsh
+        run: |
+          gh release view $env:TAG --json tagName,name | Out-Host
+          if ($LASTEXITCODE -ne 0) { throw "Release mit Tag $env:TAG nicht gefunden." }
+          Write-Host "Dateien aus: $env:QUELLE · Programmdatei neu bauen: $env:BAUEN"
 
       - uses: actions/setup-dotnet@v4
+        if: env.BAUEN == 'true'
         with:
           dotnet-version: 8.0.x
 
       - name: Tests
+        if: env.BAUEN == 'true'
         run: dotnet test UvOptimierer.sln -c Release
 
       - name: Programmdatei veröffentlichen
+        if: env.BAUEN == 'true'
         run: dotnet publish src/UvOptimierer.Ui -c Release -p:PublishProfile=win-x64
 
       - name: Dateien an das Release hängen
         shell: pwsh
         run: |
-          $exe = "src/UvOptimierer.Ui/bin/Release/net8.0-windows/win-x64/publish/UvOptimierer.Ui.exe"
-          if (-not (Test-Path $exe)) { throw "Programmdatei fehlt: $exe" }
-          $mb = [math]::Round((Get-Item $exe).Length / 1MB, 1)
-          Write-Host "UvOptimierer.Ui.exe: $mb MB"
           # Dateinamen ohne Leerzeichen (GitHub ersetzt Leerzeichen in Release-Dateien durch Punkte)
           New-Item -ItemType Directory -Force release | Out-Null
-          Copy-Item $exe "release/UvOptimierer.Ui.exe"
+          if ($env:BAUEN -eq 'true') {
+            $exe = "src/UvOptimierer.Ui/bin/Release/net8.0-windows/win-x64/publish/UvOptimierer.Ui.exe"
+            if (-not (Test-Path $exe)) { throw "Programmdatei fehlt: $exe" }
+            $mb = [math]::Round((Get-Item $exe).Length / 1MB, 1)
+            Write-Host "UvOptimierer.Ui.exe: $mb MB"
+            Copy-Item $exe "release/UvOptimierer.Ui.exe"
+          }
           Copy-Item "Beispieldatei.xlsm" "release/Beispieldatei.xlsm"
           Copy-Item "UV- und Neueinstellungsoptimierung.docx" "release/UV-und-Neueinstellungsoptimierung.docx"
           Copy-Item "Kurzfassung UV-Erstellung.docx" "release/Kurzfassung-UV-Erstellung.docx"
           Copy-Item "Makro-Uebersicht.docx" "release/Makro-Uebersicht.docx"
           Copy-Item "Tabellen-Uebersicht.docx" "release/Tabellen-Uebersicht.docx"
           Copy-Item "vba/UV_Vergleich.bas" "release/UV_Vergleich.bas"
+          Get-ChildItem release | ForEach-Object { Write-Host "→ $($_.Name)" }
           gh release upload $env:TAG (Get-ChildItem release).FullName --clobber
