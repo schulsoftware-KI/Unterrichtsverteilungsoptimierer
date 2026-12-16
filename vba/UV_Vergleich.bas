@@ -556,7 +556,7 @@ End Sub
 Private Sub SchreibeLehrersicht(ByVal quelle As String, ByVal sel As Long)
     Dim ws As Worksheet, lo As ListObject, lb As ListObject
     Dim p As Long, n As Long, kap As Long, i As Long
-    Dim uT As String, sT As String, kl As String, fa As String, ws1 As Double, we As Double, bez As String
+    Dim uT As String, sT As String, klTxt As String, fa As String, ws1 As Double, we As Double, bez As String
     Dim zeilen() As Variant
     Dim dic As Object, sollDic As Object, idx As Long
     Dim bName() As String, bUV() As Double, bL() As Double
@@ -572,14 +572,14 @@ Private Sub SchreibeLehrersicht(ByVal quelle As String, ByVal sel As Long)
         If pU(p) > 0 Then uT = uLehrer(pU(p)) Else uT = KEIN
         If pK(p) > 0 Then
             sT = kL(pK(p), sel)
-            kl = kKlasse(pK(p)): fa = kFach(pK(p)): ws1 = kWst(pK(p)): we = kWert(pK(p))
+            klTxt = kKlasse(pK(p)): fa = kFach(pK(p)): ws1 = kWst(pK(p)): we = kWert(pK(p))
         Else
             sT = KEIN
-            kl = uKlasse(pU(p)): fa = uFach(pU(p)): ws1 = uWst(pU(p)): we = uWert(pU(p))
+            klTxt = uKlasse(pU(p)): fa = uFach(pU(p)): ws1 = uWst(pU(p)): we = uWert(pU(p))
         End If
 
         If uT <> KEIN And sT <> KEIN And GleicheLehrkraft(uT, sT) Then
-            LZeile zeilen, n, uT, kl, fa, ws1, we, AE_BLEIBT, ""
+            LZeile zeilen, n, uT, klTxt, fa, ws1, we, AE_BLEIBT, ""
         Else
             If uT <> KEIN Then
                 If pK(p) = 0 Then
@@ -589,7 +589,7 @@ Private Sub SchreibeLehrersicht(ByVal quelle As String, ByVal sel As Long)
                 Else
                     bez = "an " & sT
                 End If
-                LZeile zeilen, n, uT, kl, fa, ws1, we, AE_ABGEGEBEN, bez
+                LZeile zeilen, n, uT, klTxt, fa, ws1, we, AE_ABGEGEBEN, bez
             End If
             If sT <> KEIN Then
                 If pU(p) = 0 Then
@@ -599,7 +599,7 @@ Private Sub SchreibeLehrersicht(ByVal quelle As String, ByVal sel As Long)
                 Else
                     bez = "von " & uT
                 End If
-                LZeile zeilen, n, sT, kl, fa, ws1, we, AE_NEU, bez
+                LZeile zeilen, n, sT, klTxt, fa, ws1, we, AE_NEU, bez
             End If
         End If
     Next p
@@ -730,7 +730,7 @@ Private Sub KnoepfeSetzen(ws As Worksheet, ByVal spalte As Long)
 End Sub
 
 Private Function NeuesBlatt(ByVal name As String, nach As Worksheet) As Worksheet
-    Dim alt As Worksheet, alteWarnung As Boolean
+    Dim alt As Worksheet, neu As Worksheet, alteWarnung As Boolean
     Set alt = BlattOderNichts(name)
     If Not alt Is Nothing Then
         alteWarnung = Application.DisplayAlerts
@@ -738,8 +738,9 @@ Private Function NeuesBlatt(ByVal name As String, nach As Worksheet) As Workshee
         alt.Delete
         Application.DisplayAlerts = alteWarnung
     End If
-    Set NeuesBlatt = ThisWorkbook.Worksheets.Add(After:=nach)
-    NeuesBlatt.Name = name
+    Set neu = ThisWorkbook.Worksheets.Add(After:=nach)
+    neu.Name = name
+    Set NeuesBlatt = neu
 End Function
 
 Private Function BlattOderNichts(ByVal name As String) As Worksheet
@@ -795,10 +796,10 @@ Private Function SchneideZeilen(ByRef q() As Variant, ByVal n As Long, ByVal nc 
 End Function
 
 Private Sub LZeile(ByRef zeilen() As Variant, ByRef n As Long, ByVal lehrer As String, _
-                   ByVal kl As String, ByVal fa As String, ByVal wst As Double, ByVal wert As Double, _
+                   ByVal klTxt As String, ByVal fa As String, ByVal wst As Double, ByVal wert As Double, _
                    ByVal aenderung As String, ByVal bezug As String)
     n = n + 1
-    zeilen(n, 1) = lehrer: zeilen(n, 2) = kl: zeilen(n, 3) = fa
+    zeilen(n, 1) = lehrer: zeilen(n, 2) = klTxt: zeilen(n, 3) = fa
     zeilen(n, 4) = wst: zeilen(n, 5) = wert: zeilen(n, 6) = aenderung: zeilen(n, 7) = bezug
 End Sub
 
