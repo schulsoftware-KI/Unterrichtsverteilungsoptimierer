@@ -47,6 +47,24 @@ UvOptimierer.sln
 Beide Verfahren erzeugen zwei Lösungen: Lösung 2 sperrt den ersten nicht-fixierten
 belegten Eintrag der ersten Lösung und erzwingt so eine Alternative.
 
+## Bestandsverteilung (CP-SAT): möglichst wenig Abweichung
+
+CP-SAT kann neben allen harten Bedingungen eine bestehende Verteilung berücksichtigen und
+sucht dann Lösungen, die möglichst wenige Wochenstunden anders vergeben.
+
+- **Blatt:** frei benannt, im Aufbau von `KlassenUV` (Lehrer, Fach, Klasse(n), optional
+  Ignore (i)) oder von `Klassen` (Klasse, Fach, Lehrer (L1) – ersatzweise Lehrer oder Fix).
+  Zuordnung je Klasse + Fach wie beim Untis-Import (`Referenz.Zuordnen`).
+- **Parameter** (Blatt `Parameter`, nur über das Label gefunden): `Bestandsverteilung (Blatt)`
+  und `CP-SAT Abweichungs-Strafe (Score/Std)` (Standard 30, 0 = nur auswerten); im Editor
+  Kategorie „6 Bestandsverteilung“, in der Konsole `--bestand <Blatt>` und
+  `--bestand-gewicht <n>`.
+- **Modell:** Jede Zuordnung, die die Lehrkraft laut Bestand beibehält, erhält je Wochenstunde
+  den Bonus = Abweichungs-Strafe. Unbesetzt bleibt dadurch nichts zusätzlich, harte Regeln
+  gelten unverändert.
+- **Auswertung:** Protokoll (Abweichungen je Lösung) und Abschnitt 5 der Diagnoseblätter.
+  Bedarfsanalyse und Simulation lesen die Mappe ohne Bestand (`LiesOhneBestand`).
+
 ## Individuelle Überlastgrenze
 Neue optionale Spalte **„Max-Überlast"** in `Lehrerliste` (Header wird dynamisch gesucht;
 fehlt sie, gilt keine Grenze). Wo gesetzt, gilt `IstWst ≤ SollWst + Max-Überlast`:
