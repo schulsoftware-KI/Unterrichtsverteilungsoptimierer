@@ -52,9 +52,28 @@ Neue optionale Spalte **„Max-Überlast"** in `Lehrerliste` (Header wird dynami
 fehlt sie, gilt keine Grenze). Wo gesetzt, gilt `IstWst ≤ SollWst + Max-Überlast`:
 im Backtracking als **harte** Bedingung, im Simulated Annealing als **Strafterm**.
 
-## Build & Ausführung
+## Für Anwender: Programm ohne Installation
 
-> Voraussetzungen: .NET SDK 8.0 und Internetzugang beim ersten Build (NuGet stellt
+Die Datei `UvOptimierer.Ui.exe` im [Releases-Bereich](https://github.com/schulsoftware-KI/Unterrichtsverteilungsoptimierer/releases)
+ist eine eigenständige Einzeldatei (self-contained): Sie enthält die .NET-Laufzeit, ClosedXML
+und Google OR-Tools. Auf dem Windows-Rechner muss **kein .NET installiert** sein –
+herunterladen und starten genügt. Eine Schritt-für-Schritt-Anleitung steht in der
+[Kurzanleitung](https://schulsoftware-ki.github.io/Unterrichtsverteilungsoptimierer/kurzfassung.html)
+bzw. in `Kurzfassung UV-Erstellung.docx`.
+
+### Release-Datei erzeugen
+
+Das Publish-Profil `src/UvOptimierer.Ui/Properties/PublishProfiles/win-x64.pubxml` baut diese
+Einzeldatei (Windows x64, self-contained, native Bibliotheken eingebettet):
+
+```bash
+dotnet publish src/UvOptimierer.Ui -c Release -p:PublishProfile=win-x64
+# Ergebnis: src/UvOptimierer.Ui/bin/Release/net8.0-windows/win-x64/publish/UvOptimierer.Ui.exe
+```
+
+## Build & Ausführung (Entwicklung)
+
+> Voraussetzungen zum Bauen aus dem Quellcode: .NET SDK 8.0 und Internetzugang beim ersten Build (NuGet stellt
 > `ClosedXML` und `Google.OrTools` wieder her). Das `Ui`-Projekt zielt auf
 > `net8.0-windows` und baut/läuft nur unter Windows; `Core`, `Excel`, `CpSat` und `App`
 > sind plattformunabhängig.
@@ -116,14 +135,16 @@ Untis  ──►  "KlassenUV"           ─────────────�
    Lehrkräfte in Spalte F).
 3. **Lehrerliste vervollständigen**: je Lehrkraft die unterrichtbaren Fächer, die
    Klassenleitung und – optional – individuelle Grenzen (siehe unten).
-4. **Optimieren** (Oberfläche: Datei wählen, Verfahren steht auf CP-SAT, „Start"; oder
+4. **Optimieren** (Oberfläche: Datei wählen, Verfahren steht auf CP-SAT, „Optimieren"; oder
    Konsole `UvOptimierer.App <datei.xlsm>`). Das Ergebnis landet in `<datei>_Ergebnis.<ext>`.
 5. **Ergebnis nach Untis zurückspielen**: Die zugeteilten Lehrkräfte stehen im Blatt
    `Klassen` in **Spalte D** („Lehrer (L1)"). Diese Spalte wird zusammen mit Klasse und Fach
    in das Untis-Import-Format übernommen (in der Regel manuell bzw. über die gewohnte
    Untis-Importmaske für die Unterrichtsverteilung). Einen automatischen Rück-Export nach
-   Untis enthält das Programm derzeit **nicht** – der Rückweg ist der gleiche wie beim
-   Import, nur mit der jetzt gefüllten Lehrer-Spalte.
+   Untis enthält das Programm derzeit **nicht**. In der Arbeitsmappe erledigt das das
+   Excel-Makro `GPU002_LehrerExport`: Es liest die aus Untis exportierte `GPU002.TXT` ein und
+   ersetzt jeden Lehrer (auch „?") durch den aus Spalte „Lehrer (L1)"; die Datei wird danach
+   wieder nach Untis importiert.
 
 ### Zwingend benötigte Spalten in „Lehrer Stamm Untis"
 

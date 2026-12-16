@@ -139,6 +139,7 @@
         harten Regeln, ausgewogener Last und nachvollziehbaren Auswertungen.</p>
       <div class="cta-row">
         <a class="btn primary" href="https://github.com/schulsoftware-KI/Unterrichtsverteilungsoptimierer/releases">Programm herunterladen</a>
+        <a class="btn ghost" href="kurzfassung.html">Kurzanleitung lesen</a>
         <a class="btn ghost" href="https://github.com/schulsoftware-KI/Unterrichtsverteilungsoptimierer">Auf GitHub ansehen</a>
       </div>
     </div>
@@ -157,15 +158,17 @@
       <div class="func">
         <h3>Optimieren</h3>
         <p>Erzeugt die Unterrichtsverteilung. Standardverfahren ist CP-SAT (Google OR-Tools),
-          das harte Regeln exakt einhält; Simulated Annealing und Backtracking stehen als
-          Alternativen bereit.</p>
-        <span class="tag">Blatt: Klassen · Diagnose1</span>
+          das alle harten Regeln sicher einhält; Simulated Annealing und Backtracking stehen als
+          Alternativen bereit. Voreingestellt ist „Nur beste Lösung“; ohne diesen Haken entsteht
+          zusätzlich eine alternative Lösung 2.</p>
+        <span class="tag">Blatt: Klassen (Lehrer L1/L2) · Diagnose1/2</span>
       </div>
       <div class="func">
         <h3>Nachträgliche Verbesserung</h3>
-        <p>Gleicht die Last einer fertigen Lösung weiter aus und dokumentiert das Ergebnis
-          als zusätzliche Verteilung. Optional zuschaltbar.</p>
-        <span class="tag">Blatt: Diagnose3 / Diagnose4</span>
+        <p>Gleicht die Last der Lösungen 1 und 2 weiter aus, ohne eine harte Regel zu verletzen,
+          und dokumentiert das Ergebnis als zusätzliche Verteilungen. Optional zuschaltbar, wenn
+          „Nur beste Lösung“ abgewählt ist.</p>
+        <span class="tag">Blatt: Klassen (Lehrer L3/L4) · Diagnose3/4</span>
       </div>
       <div class="func">
         <h3>Bedarfsanalyse</h3>
@@ -176,7 +179,7 @@
       <div class="func">
         <h3>Simulation</h3>
         <p>Prüft je Kandidatenprofil, wie viel Überlast eine Neueinstellung tatsächlich
-          abbauen würde — durch einen echten Optimierungslauf mit hypothetischer Lehrkraft.</p>
+          abbauen würde — durch einen echten CP-SAT-Optimierungslauf mit hypothetischer Lehrkraft.</p>
         <span class="tag">Blatt: Neueinstellung_Simulation</span>
       </div>
       <div class="func">
@@ -188,8 +191,8 @@
       <div class="func">
         <h3>Parameter</h3>
         <p>Gewichte, Toleranz, Zeitlimit sowie globale und lehrerindividuelle Über- und
-          Unterlastgrenzen lassen sich direkt einstellen und werden in der Ergebnisdatei
-          dokumentiert.</p>
+          Unterlastgrenzen stehen im Blatt „Parameter“, lassen sich im Programm für einen
+          einzelnen Lauf anpassen und werden in der Ergebnisdatei dokumentiert.</p>
         <span class="tag">Blatt: Parameter</span>
       </div>
     </div>
@@ -200,12 +203,13 @@
   <div class="wrap">
     <h2>Von Untis zur fertigen Verteilung</h2>
     <p class="sub">Das Programm setzt auf den aus Untis exportierten Rohdaten auf und
-      liefert eine Verteilung, die sich wieder nach Untis übernehmen lässt.</p>
+      liefert eine Verteilung, die sich wieder nach Untis übernehmen lässt. Alle Schritte im
+      Detail: <a href="kurzfassung.html">Kurzanleitung</a>.</p>
     <div class="flow">
       <div class="step"><b>Import</b><span>Lehrer-Stammdaten und Unterrichtsverteilung aus Untis in die Arbeitsmappe einfügen.</span></div>
       <div class="step"><b>Aufbereiten</b><span>Soll-Anrechnungen berechnen, Fächer und Klassenleitungen ergänzen.</span></div>
-      <div class="step"><b>Optimieren</b><span>Verfahren wählen, starten — das Ergebnis landet in einer eigenen Ergebnisdatei.</span></div>
-      <div class="step"><b>Zurück nach Untis</b><span>Die zugeteilten Lehrkräfte (Spalte „Lehrer (L1)") in Untis übernehmen.</span></div>
+      <div class="step"><b>Optimieren</b><span>Datei wählen, „Optimieren“ klicken — das Ergebnis landet in „&lt;Datei&gt;_Ergebnis.xlsm“.</span></div>
+      <div class="step"><b>Zurück nach Untis</b><span>Das Excel-Makro „GPU002_LehrerExport“ trägt die Lehrkräfte aus „Lehrer (L1)“ in die Untis-Datei GPU002.TXT ein; diese wieder importieren.</span></div>
     </div>
   </div>
 </section>
@@ -221,7 +225,18 @@
       <tr><td><code>Soll/Woche</code></td><td>Soll-Deputat pro Woche (auch „Soll/Wo")</td></tr>
       <tr><td><code>Anrechnung</code></td><td>Anrechnungsstunden (auch „Anrechnungen")</td></tr>
     </table>
-    
+    <p class="sub" style="margin-top:24px;margin-bottom:12px">Das Programm selbst liest diese Blätter. Auch hier werden die Spalten über die
+      Überschriften in Zeile 1 gefunden; Spalten dürfen verschoben werden, solange jede Überschrift
+      vorhanden und eindeutig ist.</p>
+    <table class="cols">
+      <tr><th>Blatt</th><th>Erkannte Überschriften</th></tr>
+      <tr><td><code>Lehrerliste</code></td><td>Name, Fach 1 … Fach 20, Klassenleitung, Soll-Anrechnungen, optional MaxUeberlast / MaxUnterlast</td></tr>
+      <tr><td><code>Klassen</code></td><td>Klasse, Fach, WSt, Fix, Wert, Lehrer (L1) … Lehrer (L4)</td></tr>
+      <tr><td><code>Lehrerwünsche</code></td><td>Lehrer, Klasse, optional Fach, nicht in Klasse, optional AntiFach, zwei Prio-Spalten</td></tr>
+      <tr><td><code>Parameter</code></td><td>Label in Spalte A, Wert in der Spalte „Wert“</td></tr>
+      <tr><td><code>Fachgruppen</code></td><td>Fach (Kuerzel), Fachgruppe</td></tr>
+    </table>
+
   </div>
 </section>
 
@@ -234,16 +249,20 @@
         <b>Programm (Windows)</b>
         <span>Ausführbare Datei bzw. Projektmappe aus dem Releases-Bereich.</span>
       </a>
-      <a class="card" href="https://github.com/schulsoftware-KI/Unterrichtsverteilungsoptimierer/releases">
+      <a class="card" href="https://github.com/schulsoftware-KI/Unterrichtsverteilungsoptimierer/raw/main/Beispieldatei.xlsm">
         <b>Beispieldatei</b>
         <span>Anonymisierte Arbeitsmappe mit allen benötigten Blättern.</span>
       </a>
       <a class="card" href="https://github.com/schulsoftware-KI/Unterrichtsverteilungsoptimierer/raw/main/UV-%20und%20Neueinstellungsoptimierung.docx">
         <b>Anleitung (Word)</b>
-        <span>UV- und Neueinstellungsoptimierung: Ablauf, Verfahren, Parameter.</span>
+        <span>UV- und Neueinstellungsoptimierung: Ablauf, Verfahren, Parameter, Bedarfsanalyse.</span>
+      </a>
+      <a class="card" href="kurzfassung.html">
+        <b>Kurzanleitung</b>
+        <span>UV erstellen mit dem Programm – Schritt für Schritt im Browser, auch als <span style="white-space:nowrap">Word-Datei</span>.</span>
       </a>
     </div>
-    <p class="sub" style="margin-top:20px">Voraussetzungen: Windows. Das Standardverfahren CP-SAT nutzt Google OR-Tools; Alternativ stehen Simulated Annealing und Backtracking ohne diese Abhängigkeit bereit.</p>
+    <p class="sub" style="margin-top:20px">Voraussetzungen: Windows. Die Programmdatei bringt die .NET-Laufzeit und Google OR-Tools (für das Standardverfahren CP-SAT) mit und läuft ohne Installation – herunterladen und starten. Nur zum Bauen aus dem Quellcode wird das .NET 8 SDK benötigt.</p>
     <p class="sub" style="margin-top:12px"><b>Sicherheit:</b> Der Quellcode ist öffentlich auf GitHub einsehbar. GitHub prüft ihn automatisch auf bekannte Sicherheitslücken, unsichere Fremdbibliotheken und versehentlich gespeicherte Zugangsdaten. Die Ergebnisse können Sie jederzeit im <a href="https://github.com/schulsoftware-KI/Unterrichtsverteilungsoptimierer/security">Bereich „Security“ des Projekts</a> einsehen. Wenn Sie eine Sicherheitslücke entdecken, melden Sie diese bitte vertraulich über <a href="https://github.com/schulsoftware-KI/Unterrichtsverteilungsoptimierer/security/advisories/new">„Report a vulnerability“</a>.</p>
   </div>
 </section>

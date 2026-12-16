@@ -1,0 +1,331 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Kurzfassung: UV erstellen mit dem UV-Optimierer</title>
+<meta name="description" content="Schritt-für-Schritt-Anleitung: Unterrichtsverteilung aus Untis-Daten mit dem kostenlosen UV-Optimierer (C#-Programm, CP-SAT) erstellen und nach Untis zurückspielen.">
+<link rel="canonical" href="https://schulsoftware-ki.github.io/Unterrichtsverteilungsoptimierer/kurzfassung.html">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;700&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --ink:#14202b; --paper:#f6f7f9; --card:#ffffff;
+    --line:#d7dee6; --muted:#5d6b78;
+    --teal:#1f6f6b; --amber:#a9701a;
+    --sans:"IBM Plex Sans",system-ui,sans-serif;
+    --disp:"Space Grotesk",system-ui,sans-serif;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--paper);color:var(--ink);font-family:var(--sans);
+       line-height:1.6;-webkit-font-smoothing:antialiased}
+  a{color:var(--teal);text-underline-offset:2px}
+  .wrap{max-width:860px;margin:0 auto;padding:0 24px}
+  h1,h2{font-family:var(--disp);font-weight:700;line-height:1.15;letter-spacing:-.01em}
+  header.hero{background:#14202b;color:#eef2f6;padding:40px 0 36px}
+  .hero a.home{display:inline-block;margin:0 0 18px;color:#c9d6e2;text-decoration:none;font-size:.95rem}
+  .hero a.home:hover{color:#fff}
+  .kicker{font-family:var(--disp);font-size:.95rem;color:#6fb4ae;margin:0 0 12px}
+  .hero h1{font-size:clamp(1.9rem,4vw,2.7rem);margin:0 0 10px;color:#fff}
+  .hero p{color:#d3dde6;margin:0;max-width:60ch}
+  main{padding:24px 0 48px}
+  main h2{font-size:1.45rem;margin:40px 0 12px;padding-top:8px;border-top:1px solid var(--line)}
+  p.lead-p{font-size:1.08rem}
+  ol,ul{padding-left:24px}
+  li{margin:.35em 0}
+  table{width:100%;border-collapse:collapse;background:var(--card);border:1px solid var(--line);
+        margin:14px 0;font-size:.94rem}
+  th,td{text-align:left;padding:9px 12px;border-bottom:1px solid var(--line);vertical-align:top}
+  th{background:#eef2f6;font-family:var(--disp);font-weight:600}
+  .dl{display:flex;flex-wrap:wrap;gap:12px;margin-top:28px}
+  .btn{display:inline-block;padding:10px 18px;border-radius:8px;font-weight:600;text-decoration:none;
+       font-family:var(--disp);background:var(--teal);color:#fff}
+  .btn.ghost{background:none;border:1px solid var(--line);color:var(--ink)}
+  footer{padding:32px 0 56px;color:var(--muted);font-size:.9rem;border-top:1px solid var(--line)}
+  @media (max-width:640px){ table{display:block;overflow-x:auto} }
+</style>
+</head>
+<body>
+
+<header class="hero">
+  <div class="wrap">
+    <a class="home" href="./">← UV-Optimierer</a>
+    <p class="kicker">Kurzfassung · Schritt für Schritt</p>
+    <h1>UV erstellen mit dem C#-Programm</h1>
+    <p>Von den Untis-Daten zur fertigen Unterrichtsverteilung und wieder zurück nach Untis.</p>
+  </div>
+</header>
+
+<main>
+  <div class="wrap">
+<p class="lead-p">Mit dem C#-Programm (UV-Optimierer) entsteht aus dem Untis-Export in
+vier Schritten eine regelkonforme Unterrichtsverteilung: Daten in Excel
+vorbereiten, im Programm optimieren, Diagnose prüfen, Lösung nach Untis
+zurückspielen. Ausführliche Erklärungen stehen in der Anleitung <a
+href="https://github.com/schulsoftware-KI/Unterrichtsverteilungsoptimierer/raw/main/UV-%20und%20Neueinstellungsoptimierung.docx">„UV-
+und Neueinstellungsoptimierung“ (Word)</a>.</p>
+<h2 id="voraussetzungen">Voraussetzungen</h2>
+<ul>
+<li>Windows und die Programmdatei „UvOptimierer.Ui.exe“ (<a
+href="https://github.com/schulsoftware-KI/Unterrichtsverteilungsoptimierer/releases">Download
+auf GitHub</a>). Sie bringt die .NET-Laufzeit und Google OR-Tools für das
+Standardverfahren CP-SAT mit und läuft ohne Installation.</li>
+<li>Die Arbeitsmappe (.xlsm) mit den Blättern „KlassenUV“, „Klassen“,
+„Lehrerliste“, „Lehrer Stamm Untis“, „Lehrerwünsche“ und „Parameter“ –
+als Vorlage dient die anonymisierte <a
+href="https://github.com/schulsoftware-KI/Unterrichtsverteilungsoptimierer/raw/main/Beispieldatei.xlsm">Beispieldatei</a>.</li>
+<li>Nur wer das Programm selbst aus dem Quellcode baut, braucht das .NET 8
+SDK.</li>
+<li>Das Programm findet die Spalten über die Überschriften in Zeile 1
+(Parameter über das Label in Spalte A). Spalten dürfen verschoben werden
+– jede Überschrift muss aber vorhanden und eindeutig sein.</li>
+</ul>
+<h2 id="1-daten-in-excel-vorbereiten">1. Daten in Excel vorbereiten</h2>
+<ol type="1">
+<li><strong>Unterricht importieren:</strong> In Untis die Tabelle
+„Unterricht-Alle“ öffnen und per Copy &amp; Paste in das Blatt
+„KlassenUV“ einfügen.</li>
+<li><strong>Fixierungen festlegen:</strong> In „KlassenUV“ in der Spalte
+„Lehrer“ nur die fest vorgegebenen Lehrkräfte stehen lassen, alle
+anderen löschen oder durch „?“ ersetzen. Nicht benötigte Zeilen ganz
+löschen.</li>
+<li><strong>Nach „Klassen“ übertragen:</strong> Makro „Untisimport nach
+Klassen“ ausführen. Die vorgegebenen Lehrkräfte stehen danach in der
+Spalte „Fix“ – nur dort wirkt eine Fixierung.</li>
+<li><strong>Deputate aktualisieren:</strong> Lehrer-Stammdaten aus Untis
+in „Lehrer Stamm Untis“ einfügen und „SollAnrechnungUebertragen“
+ausführen.</li>
+<li><strong>Lehrerliste prüfen:</strong> je Lehrkraft die Fächer („Fach
+1“ bis „Fach 20“, genau wie in „Klassen“ geschrieben) und die
+Klassenleitung; bei Bedarf „MaxUeberlast“/„MaxUnterlast“. Bei
+nummerierten Fächern reicht ein Eintrag wie „D G1“ für alle „D G…“.</li>
+<li><strong>Wünsche pflegen:</strong> im Blatt „Lehrerwünsche“: Klasse
+angeben, Fach optional (leer = alle Fächer der Klasse). Prio 1 =
+schwach, 3 = dringend; Anti-Wunsch Prio 3 = absolutes Verbot.</li>
+<li><strong>Parameter prüfen</strong> (siehe Abschnitt 5), dann die
+Datei <strong>speichern und schließen</strong>.</li>
+</ol>
+<p>Die Makros starten über die Buttons im Blatt „Inhalt“ oder über
+Alt+F8.</p>
+<h2 id="2-optimieren-im-c-programm">2. Optimieren im C#-Programm</h2>
+<ol type="1">
+<li>UV-Optimierer starten und bei „Datei:“ über <strong>Durchsuchen
+…</strong> die gespeicherte, geschlossene Arbeitsmappe wählen.</li>
+<li>Bei „Verfahren:“ ist <strong>CP-SAT (OR-Tools)</strong>
+voreingestellt – so lassen.</li>
+<li>Bei „Optionen:“ ist <strong>Nur beste Lösung (spart Diagnose
+2–4)</strong> angehakt: Dann entsteht nur Lösung 1. Für eine Alternative
+und die Nachverbesserung den Haken entfernen und <strong>Nachträgliche
+Verbesserung (L3/L4)</strong> setzen.</li>
+<li>Optional über <strong>Parameter …</strong> Werte nur für diesen Lauf
+ändern; die Datei selbst bleibt unverändert.</li>
+<li><strong>Optimieren</strong> klicken. Das Protokoll zeigt Score,
+unbesetzte Einträge, „vollständig ja/nein“ und die Dauer – bei Problemen
+eine Meldung „ACHTUNG“.</li>
+<li>Das Ergebnis steht in <strong>„&lt;Dateiname&gt;_Ergebnis.xlsm“</strong>
+im selben Ordner; die Ausgangsdatei bleibt unverändert. Jeder Lauf
+überschreibt diese Datei – ein Ergebnis, das bleiben soll, vorher
+umbenennen.</li>
+</ol>
+<table>
+<thead>
+<tr class="header">
+<th>Lösung</th>
+<th>Spalte in „Klassen“</th>
+<th>Diagnose</th>
+<th>Entsteht</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>1</td>
+<td>Lehrer (L1)</td>
+<td>Diagnose1</td>
+<td>immer</td>
+</tr>
+<tr class="even">
+<td>2 (Alternative)</td>
+<td>Lehrer (L2)</td>
+<td>Diagnose2</td>
+<td>ohne „Nur beste Lösung“</td>
+</tr>
+<tr class="odd">
+<td>3 (nachverbessert aus 1)</td>
+<td>Lehrer (L3)</td>
+<td>Diagnose3</td>
+<td>ohne „Nur beste Lösung“, mit Verbesserung</td>
+</tr>
+<tr class="even">
+<td>4 (nachverbessert aus 2)</td>
+<td>Lehrer (L4)</td>
+<td>Diagnose4</td>
+<td>ohne „Nur beste Lösung“, mit Verbesserung</td>
+</tr>
+</tbody>
+</table>
+<p>Die verwendeten Parameter werden in der Ergebnisdatei mitgeschrieben,
+sodass jeder Lauf nachvollziehbar bleibt. Die Nachverbesserung ist ein
+reiner Lastausgleich unter Wahrung aller harten Regeln; sie kann eine
+Lösung nicht verschlechtern.</p>
+<h2 id="3-ergebnis-prüfen">3. Ergebnis prüfen</h2>
+<p>Eine Lösung ist brauchbar, wenn alle Stunden belegt sind und keine
+Lehrkraft außerhalb der Toleranz liegt. Das zeigen die Diagnoseblätter
+in der Ergebnisdatei:</p>
+<ul>
+<li><strong>Abschnitt 2 „Nicht belegte Stunden“</strong> meldet „Alle
+Stunden belegt.“</li>
+<li><strong>Abschnitt 1 „Lehrerauslastung“:</strong> In „+/-Tol?“ steht
+überall „Ja“, der Status ist „OK“. „Keine Zuweisung“ ist nur bei Soll 0
+in Ordnung.</li>
+<li><strong>Abschnitt 3 „Wunsch-Analyse“:</strong> Wünsche mit hoher
+Prio sind erfüllt, Verbote eingehalten.</li>
+<li><strong>Abschnitt 4 „Überlast-Verteilung nach Fachgruppe“</strong>
+zeigt, wo sich Restüberlast sammelt.</li>
+</ul>
+<p>Das Blatt „Lehrerbelegung“ stellt die Lösungen 1 bis 4 je Lehrkraft
+nebeneinander. Passt eine Lösung noch nicht, Parameter anpassen
+(Abschnitt 5) und erneut optimieren.</p>
+<h2 id="4-zurück-nach-untis">4. Zurück nach Untis</h2>
+<ol type="1">
+<li>In Untis die aktuelle Unterrichtsverteilung als
+<strong>GPU002.TXT</strong> exportieren.</li>
+<li>Die Arbeitsmappe mit der gewünschten Lösung in „Lehrer (L1)“ in
+Excel öffnen und das Makro <strong>„GPU002_LehrerExport“</strong>
+ausführen: Es liest GPU002.TXT ein und ersetzt in jeder Zeile den Lehrer
+(auch „?“) durch den aus dem Blatt „Klassen“.</li>
+<li>Die geänderte GPU002-Datei wieder nach Untis importieren.</li>
+</ol>
+<p>Das C#-Programm selbst exportiert nichts nach Untis. Soll eine andere
+Lösung nach Untis gehen, deren Lehrkräfte vorher in „Lehrer (L1)“
+übernehmen. Stehen die Makros in der Ergebnisdatei nicht zur Verfügung,
+Spalte „Lehrer (L1)“ in die Ausgangsdatei kopieren und das Makro dort
+ausführen.</p>
+<h2 id="5-wichtigste-parameter">5. Wichtigste Parameter</h2>
+<p>Die Werte stehen im Blatt „Parameter“ in der Spalte „Wert“ (gelbe
+Felder). Für den Einstieg genügen diese:</p>
+<table>
+<thead>
+<tr class="header">
+<th>Parameter</th>
+<th>Wirkung</th>
+<th>Einstieg</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Toleranz (Soll-Überschreitung)</td>
+<td>Erlaubte Abweichung vom Soll in WSt</td>
+<td>1–3</td>
+</tr>
+<tr class="even">
+<td>Harte Toleranzgrenzen (0/1)</td>
+<td>1 = Toleranz als feste Grenze; kann Stunden unbesetzt lassen</td>
+<td>erst 0, dann 1</td>
+</tr>
+<tr class="odd">
+<td>Globale Max-Überlast (WSt)</td>
+<td>Obergrenze der Überlast jeder Lehrkraft (0 = aus)</td>
+<td>nach Bedarf</td>
+</tr>
+<tr class="even">
+<td>Zeitlimit BT-Phase (Sek)</td>
+<td>Rechenzeit je Lösung</td>
+<td>mehr Zeit = bessere Lösung</td>
+</tr>
+<tr class="odd">
+<td>CP-SAT Unbesetzt-Strafe (Score/Eintrag)</td>
+<td>Strafe je unbesetzter Stunde</td>
+<td>500</td>
+</tr>
+<tr class="even">
+<td>CP-SAT Überlast-Strafe (Score/Std)</td>
+<td>Strafe je Stunde über der Toleranz</td>
+<td>50</td>
+</tr>
+<tr class="odd">
+<td>CP-SAT Unterlast-Strafe (Score/Std)</td>
+<td>Strafe je Stunde unter der Toleranz (0 = aus)</td>
+<td>0 oder klein</td>
+</tr>
+<tr class="even">
+<td>Wunsch-, Klassenleitungs-, Kontinuitätsgewichte</td>
+<td>Bonus für die jeweilige Zuordnung (0 = ohne Wirkung); CP-SAT
+berücksichtigt davon nur Klassenleitung und Wünsche</td>
+<td>nach Schulwunsch</td>
+</tr>
+</tbody>
+</table>
+<h2 id="häufige-probleme">Häufige Probleme</h2>
+<table>
+<thead>
+<tr class="header">
+<th>Beobachtung</th>
+<th>Abhilfe</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Datei lässt sich nicht laden oder speichern</td>
+<td>Ausgangs- und Ergebnisdatei in Excel schließen und erneut
+starten</td>
+</tr>
+<tr class="even">
+<td>„ACHTUNG: CP-SAT: Keine zulässige Lösung“</td>
+<td>Harte Grenzen widersprechen sich: Harte Toleranzgrenzen auf 0 setzen
+oder MaxUeberlast/MaxUnterlast lockern</td>
+</tr>
+<tr class="odd">
+<td>„… innerhalb des Zeitlimits keine gültige Lösung“</td>
+<td>Zeitlimit erhöhen oder harte Grenzen lockern</td>
+</tr>
+<tr class="even">
+<td>Stunden bleiben unbesetzt</td>
+<td>Fächer in der Lehrerliste prüfen; Toleranz/Max-Überlast erhöhen;
+Anti-Wünsche Prio 3 prüfen</td>
+</tr>
+<tr class="odd">
+<td>Lehrkraft mit Soll &gt; 0 erhält nichts</td>
+<td>Fächer exakt wie in „Klassen“ schreiben; bei Oberstufenkursen
+(Klasse EF/Q1/Q2) muss das eingetragene Fach als Oberstufenfach
+erkennbar sein</td>
+</tr>
+<tr class="even">
+<td>Vorgegebene Lehrkraft wird überschrieben</td>
+<td>Sie steht nur in „Lehrer (L1)“: in „KlassenUV“ setzen und Import
+wiederholen oder in „Fix“ eintragen</td>
+</tr>
+<tr class="odd">
+<td>Viele „+/-Tol? = Nein“</td>
+<td>Toleranz erhöhen oder Unterlast-Strafe &gt; 0 setzen</td>
+</tr>
+<tr class="even">
+<td>Früheres Ergebnis ist weg</td>
+<td>Jeder Lauf überschreibt die „_Ergebnis“-Datei – vorher
+umbenennen</td>
+</tr>
+</tbody>
+</table>
+
+    <div class="dl">
+      <a class="btn" href="https://github.com/schulsoftware-KI/Unterrichtsverteilungsoptimierer/raw/main/Kurzfassung%20UV-Erstellung.docx">Kurzfassung als Word-Datei</a>
+      <a class="btn ghost" href="https://github.com/schulsoftware-KI/Unterrichtsverteilungsoptimierer/raw/main/UV-%20und%20Neueinstellungsoptimierung.docx">Ausführliche Anleitung (Word)</a>
+      <a class="btn ghost" href="https://github.com/schulsoftware-KI/Unterrichtsverteilungsoptimierer/releases">Programm herunterladen</a>
+    </div>
+  </div>
+</main>
+
+<footer>
+  <div class="wrap">
+    UV-Optimierer — kostenloses Werkzeug zur automatischen Unterrichtsverteilung, Freeware für Schulen und Lehrkräfte.
+    Zurück zur <a href="./">Programmseite</a> · Weitere Programme: <a href="https://schulsoftware-ki.github.io/">Kostenlose Schulsoftware</a>.
+  </div>
+</footer>
+
+<!-- Besucherzählung (GoatCounter) -->
+<script>window.goatcounter = {path: function() { return location.pathname }}</script>
+<script data-goatcounter="https://stundenplan.goatcounter.com/count"
+        async src="//gc.zgo.at/count.js"></script>
+
+</body>
+</html>
