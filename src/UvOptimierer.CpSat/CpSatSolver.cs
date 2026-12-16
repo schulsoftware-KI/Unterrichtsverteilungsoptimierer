@@ -195,6 +195,19 @@ public sealed class CpSatSolver : ILoesungsSolver
         long obergrenze = 0;
         for (int e = 0; e < nE; e++) obergrenze += Runden(k.Eintraege[e].WertUv);
 
+        // Untergrenzen für die Fehlermeldung erfassen: Da jeder Eintrag unbesetzt bleiben darf, machen
+        // nur sie das Modell unlösbar – und harte Toleranzgrenzen, wenn fixer Unterricht schon darüber liegt.
+        var ug = new UntergrenzenInfo();
+        foreach (var slot in slots) ug.Zuvergeben += slot.Weight;
+        var reichweite = new long[nL];
+        var uvReichweite = new long[nL];
+        foreach (var slot in slots)
+            foreach (int t in slot.Cand)
+            {
+                if (slot.IstUv) uvReichweite[t] += slot.Weight;
+                else reichweite[t] += slot.Weight;
+            }
+
         for (int i = 0; i < nL; i++)
         {
             var lehr = k.Lehrer[i];
@@ -209,6 +222,7 @@ public sealed class CpSatSolver : ILoesungsSolver
 
             if (teacherTerms[i].Count == 0) continue;
             var last = SummeExpr(teacherTerms[i]);
+            long bedarf = 0, moeglich = reichweite[i] + Math.Min(uvReichweite[i], Math.Max(0, UvGrenze - fixedUv[i]));
 
             // Individuelle Überlastgrenze (hart).
             if (lehr.MaxUeberlast is double mu)
@@ -216,6 +230,7 @@ public sealed class CpSatSolver : ILoesungsSolver
                 long capMax = Runden(lehr.SollWst + mu) - fixedLoad[i];
                 if (capMax < 0) capMax = 0;
                 model.Add(last <= capMax);
+                moeglich = Math.Min(moeglich, capMax);
             }
 
             // Individuelle Unterlastgrenze (hart): Gesamtlast ≥ Soll − MaxUnterlast.
@@ -223,6 +238,8 @@ public sealed class CpSatSolver : ILoesungsSolver
             {
                 long capMin = Runden(lehr.SollWst - mn) - fixedLoad[i];
                 if (capMin > 0) model.Add(last >= capMin);
+                ug.MitMaxUnterlast++;
+                bedarf = Math.Max(bedarf, capMin);
             }
 
             // Toleranzgrenzen (Zenti-Stunden), Entscheidungslast bezogen (fixe Last herausgerechnet).
@@ -234,8 +251,20 @@ public sealed class CpSatSolver : ILoesungsSolver
                 // Toleranz hart erzwingen (kann das Modell unlösbar machen).
                 model.Add(last <= capOben);
                 if (capUnten > 0) model.Add(last >= capUnten);
+                moeglich = Math.Min(moeglich, Math.Max(0, capOben));
+                bedarf = Math.Max(bedarf, capUnten);
+                if (capOben < 0)
+                    ug.FixUeber.Add((lehr.Name, fixedLoad[i] / (double)Scale, (fixedLoad[i] + capOben) / (double)Scale));
             }
-            else
+            if (bedarf > 0)
+            {
+                ug.Gefordert += bedarf;
+                if (bedarf > moeglich)
+                    ug.NichtErreichbar.Add((lehr.Name, (fixedLoad[i] + bedarf) / (double)Scale,
+                                            (fixedLoad[i] + moeglich) / (double)Scale));
+            }
+
+            if (!k.P.HarteGrenzen)
             {
                 long gUeber = (long)Math.Round(k.P.CpUeberGewicht);
                 if (gUeber > 0)
@@ -272,9 +301,7 @@ public sealed class CpSatSolver : ILoesungsSolver
         if (!loesbar)
         {
             LetzteWarnung = status == CpSolverStatus.Infeasible
-                ? "CP-SAT: Keine zulässige Lösung – die harten Bedingungen widersprechen sich "
-                  + "(z. B. „Harte Toleranzgrenzen“ oder zu enge Max-Über-/Unterlastgrenzen). "
-                  + "Bitte diese Grenzen lockern oder auf weiche Strafen umstellen."
+                ? UnloesbarText(ug, k.P.HarteGrenzen)
                 : "CP-SAT: Innerhalb des Zeitlimits wurde keine gültige Lösung gefunden. "
                   + "Zeitlimit erhöhen oder harte Grenzen lockern.";
         }
@@ -322,6 +349,72 @@ public sealed class CpSatSolver : ILoesungsSolver
         public List<int> Cand { get; } = new();
         public BoolVar[]? Vars;
         public BoolVar? Un;
+    }
+
+    /// <summary>Untergrenzen je Lehrkraft, gesammelt beim Modellbau (Zenti-Stunden).</summary>
+    private sealed class UntergrenzenInfo
+    {
+        public int MitMaxUnterlast;
+        public long Gefordert;
+        public long Zuvergeben;
+        public List<(string Name, double Mindestens, double Hoechstens)> NichtErreichbar { get; } = new();
+        public List<(string Name, double Fix, double Grenze)> FixUeber { get; } = new();
+    }
+
+    /// <summary>
+    /// Erklärt, warum das Modell unlösbar ist. Da jeder Eintrag unbesetzt bleiben darf, entsteht
+    /// Unlösbarkeit nur durch Untergrenzen: Spalte „MaxUnterlast“ und/oder „Harte Toleranzgrenzen“.
+    /// </summary>
+    private static string UnloesbarText(UntergrenzenInfo ug, bool hart)
+    {
+        static string Std(double h) => h.ToString("0.#", System.Globalization.CultureInfo.GetCultureInfo("de-DE"));
+        string nl = Environment.NewLine + "  ";
+
+        var quellen = new List<string>();
+        if (ug.MitMaxUnterlast > 0)
+            quellen.Add($"Spalte „MaxUnterlast“ der Lehrerliste (bei {ug.MitMaxUnterlast} Lehrkräften gefüllt)");
+        if (hart)
+            quellen.Add("„Harte Toleranzgrenzen“ = 1 (mindestens Soll − Toleranz für alle)");
+
+        var sb = new System.Text.StringBuilder("CP-SAT: Keine zulässige Lösung.");
+        if (quellen.Count > 0)
+            sb.Append(nl).Append("Ursache sind harte Untergrenzen: ").Append(string.Join(" und ", quellen)).Append('.')
+              .Append(ug.MitMaxUnterlast > 0 ? " „MaxUnterlast“ gilt in CP-SAT immer hart, auch bei „Harte Toleranzgrenzen“ = 0." : "");
+
+        if (ug.FixUeber.Count > 0)
+        {
+            sb.Append(nl).Append("Fixierter Unterricht liegt schon über Soll + Toleranz: ")
+              .Append(string.Join(", ", ug.FixUeber.Take(10)
+                  .Select(x => $"{x.Name} (fix {Std(x.Fix)}, erlaubt {Std(x.Grenze)})")))
+              .Append(ug.FixUeber.Count > 10 ? $" und {ug.FixUeber.Count - 10} weitere." : ".");
+        }
+
+        if (ug.NichtErreichbar.Count > 0)
+        {
+            const int max = 10;
+            var teile = ug.NichtErreichbar.Take(max)
+                .Select(x => $"{x.Name} (braucht mind. {Std(x.Mindestens)}, möglich höchstens {Std(x.Hoechstens)})");
+            sb.Append(nl).Append($"Nicht erreichbar für {ug.NichtErreichbar.Count} Lehrkräfte: ")
+              .Append(string.Join(", ", teile));
+            if (ug.NichtErreichbar.Count > max) sb.Append($" und {ug.NichtErreichbar.Count - max} weitere");
+            sb.Append(". „Möglich“ zählt alle Einträge, die die Lehrkraft fachlich übernehmen darf.");
+        }
+        else if (ug.FixUeber.Count > 0) { }
+        else if (ug.Gefordert > ug.Zuvergeben)
+        {
+            sb.Append(nl).Append($"Zusammen verlangen die Untergrenzen {Std(ug.Gefordert / (double)Scale)} Std., ")
+              .Append($"zu vergeben sind aber nur {Std(ug.Zuvergeben / (double)Scale)} Std.");
+        }
+        else
+        {
+            sb.Append(nl).Append("Einzeln ist jede Untergrenze erreichbar, aber nicht alle gleichzeitig, ")
+              .Append("weil sich die Lehrkräfte dieselben Einträge teilen.");
+        }
+
+        sb.Append(nl).Append("Abhilfe: In „MaxUnterlast“ nur bei einzelnen Lehrkräften Werte eintragen ")
+          .Append("(leere Zelle = keine Grenze, 0 = genau das Soll) bzw. „Harte Toleranzgrenzen“ auf 0 setzen; ")
+          .Append("die Unterlast-Strafe wirkt dann weich.");
+        return sb.ToString();
     }
 
     private static string GruppenKey(Eintrag e)
