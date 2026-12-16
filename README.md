@@ -71,6 +71,27 @@ dotnet publish src/UvOptimierer.Ui -c Release -p:PublishProfile=win-x64
 # Ergebnis: src/UvOptimierer.Ui/bin/Release/net8.0-windows/win-x64/publish/UvOptimierer.Ui.exe
 ```
 
+## Excel-Makro: UV-Vergleich mit Untis
+
+`vba/UV_Vergleich.bas` vergleicht die Untis-Unterrichtsverteilung (Blatt im Aufbau von
+`KlassenUV`, mit allen Lehrkräften) mit den Lösungen im Blatt `Klassen` (Lehrer L1–L4).
+Einmalig im VBA-Editor (Alt+F11) über *Datei → Datei importieren* in die Arbeitsmappe holen,
+dann `UV_Vergleich_Erstellen` starten. Ergebnis:
+
+- Blatt `UV_Vergleich`: Legende mit Zählung je Status und Lösung, Tabelle `tblUVVergleich`
+  je Klasse/Fach; Lösungsspalten farbig (gleich, geändert, neu besetzt, unbesetzt, offen,
+  nur in einer Quelle).
+- Blatt `UV_Vergleich_Lehrer`: Tabelle `tblUVLehrer` (je Lehrkraft und Eintrag: bleibt / neu /
+  abgegeben) und `tblUVLehrerBilanz` (Soll, Wert vorher/nachher, Differenz).
+- Sortieren nach Lehrern, Klassen oder Fächern: Knöpfe auf den Blättern bzw.
+  `UV_Vergleich_NachLehrer`, `UV_Vergleich_NachKlasse`, `UV_Vergleich_NachFach`.
+
+Die Zuordnung folgt `UntisImport_KlassenUV_nach_Klassen` (Klassen an Leerzeichen/Semikolon
+getrennt, „Ignore (i)“ übersprungen, WSt/Wert anteilig); innerhalb gleicher Klasse + Fach wird
+über Fix, dann über die Lehrkraft der gewählten Lösung, dann der Reihe nach gepaart.
+Die Datei ist in Windows-1252 mit CRLF gespeichert (`.gitattributes`: `*.bas -text`), damit der
+VBA-Editor Umlaute korrekt importiert.
+
 ## Build & Ausführung (Entwicklung)
 
 > Voraussetzungen zum Bauen aus dem Quellcode: .NET SDK 8.0 und Internetzugang beim ersten Build (NuGet stellt
