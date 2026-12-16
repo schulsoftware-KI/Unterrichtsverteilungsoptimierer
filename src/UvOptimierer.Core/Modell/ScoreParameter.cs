@@ -97,6 +97,20 @@ public sealed class ScoreParameter
                  "Achtung: kann das Modell unlösbar machen.")]
     public bool HarteGrenzen { get; set; } = false;    // Zeile 29
 
+    // ---- Bestandsverteilung (Zeilen werden nur über ihr Label gefunden) ----
+    [Category("6 Bestandsverteilung"), DisplayName("Blatt mit Bestandsverteilung"),
+     Description("Name eines Blatts mit einer bestehenden Verteilung – im Aufbau von „KlassenUV“ " +
+                 "(Spalten Lehrer, Fach, Klasse(n)) oder von „Klassen“ (Klasse, Fach, Lehrer (L1)). " +
+                 "Leer = aus. CP-SAT sucht dann Lösungen, die alle Regeln erfüllen und möglichst wenig " +
+                 "vom Bestand abweichen.")]
+    public string ReferenzBlatt { get; set; } = "";
+
+    [Category("6 Bestandsverteilung"), DisplayName("Abweichungs-Strafe (Score/Std)"),
+     Description("Strafe je Wochenstunde, die anders vergeben wird als im Bestand (nur CP-SAT). " +
+                 "Zum Vergleich: Überlast-Strafe 50 je Stunde, Unbesetzt-Strafe 500 je Eintrag. " +
+                 "Höher = näher am Bestand. 0 = Bestand nur auswerten, nicht berücksichtigen.")]
+    public double CpAbweichungGewicht { get; set; } = 30;
+
     /// <summary>Flache Kopie (alle Felder sind Werttypen bzw. string) – für den Parameter-Editor.</summary>
     public ScoreParameter Clone() => (ScoreParameter)MemberwiseClone();
 }

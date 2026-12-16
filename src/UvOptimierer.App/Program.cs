@@ -32,13 +32,40 @@ internal static class Program
         string ausgabe = AusgabePfad(args, eingabe);
         int? seed = SeedAusArgumenten(args);
         bool verbessern = args.Any(a => a.ToLowerInvariant() is "--verbessern" or "--improve" or "-v");
+        string? bestand = WertNach(args, "--bestand");
+        string? bestandGewicht = WertNach(args, "--bestand-gewicht");
 
         try
         {
             Console.WriteLine($"Lese {Path.GetFileName(eingabe)} …");
             var leser = new ArbeitsmappeLeser();
-            Kontext k = leser.Lies(eingabe);
+            ScoreParameter? p = null;
+            if (bestand != null || bestandGewicht != null)
+            {
+                p = leser.LiesParameter(eingabe);
+                if (bestand != null) p.ReferenzBlatt = bestand;
+                if (bestandGewicht != null)
+                {
+                    if (!double.TryParse(bestandGewicht.Replace(',', '.'), System.Globalization.NumberStyles.Float,
+                                         System.Globalization.CultureInfo.InvariantCulture, out double g) || g < 0)
+                    {
+                        Console.Error.WriteLine($"Ungültiger Wert für --bestand-gewicht: {bestandGewicht}");
+                        return 1;
+                    }
+                    p.CpAbweichungGewicht = g;
+                }
+            }
+            Kontext k = leser.Lies(eingabe, p);
             Console.WriteLine($"  {k.NL} Lehrkräfte, {k.NE} Einträge, {k.NW} Wünsche.");
+            bool mitBestand = Referenz.Aktiv(k);
+            if (mitBestand)
+            {
+                int mitRef = k.Eintraege.Count(e => Regeln.IstBelegt(e.ReferenzLehrer));
+                Console.WriteLine($"  Bestandsverteilung aus Blatt „{k.ReferenzQuelle}“: {mitRef} Einträge zugeordnet, " +
+                                  $"Abweichungs-Strafe {k.P.CpAbweichungGewicht:0.##} je WSt.");
+                if (verfahren != "cpsat")
+                    Console.WriteLine("  Hinweis: Die Bestandsverteilung steuert nur CP-SAT; hier wird sie nur ausgewertet.");
+            }
             int fixiert = k.Eintraege.Count(e => Regeln.IstFixiert(e.UrsprungsLehrer));
             Console.WriteLine($"  davon fixiert: {fixiert}");
 
@@ -50,6 +77,15 @@ internal static class Program
 
             LoesungAusgeben("Lösung 1", erg.Loesung1);
             LoesungAusgeben("Lösung 2", erg.Loesung2);
+            if (mitBestand)
+            {
+                foreach (var (titel, l) in new[] { ("Lösung 1", erg.Loesung1), ("Lösung 2", erg.Loesung2) })
+                {
+                    var v = Referenz.Vergleiche(k, l.Zuweisung);
+                    Console.WriteLine($"  {titel}: {v.Abweichend} von {v.MitBestand} Einträgen weichen vom Bestand ab " +
+                                      $"({v.WstAbweichend:0.##} von {v.WstMitBestand:0.##} WSt).");
+                }
+            }
             if (erg.Warnung != null)
             {
                 Console.WriteLine();
@@ -116,6 +152,13 @@ internal static class Program
         return Path.Combine(dir, $"{name}_Ergebnis{ext}");
     }
 
+    private static string? WertNach(string[] args, string option)
+    {
+        for (int i = 0; i < args.Length - 1; i++)
+            if (string.Equals(args[i], option, StringComparison.OrdinalIgnoreCase)) return args[i + 1];
+        return null;
+    }
+
     private static int? SeedAusArgumenten(string[] args)
     {
         for (int i = 0; i < args.Length - 1; i++)
@@ -129,6 +172,7 @@ internal static class Program
         Console.WriteLine();
         Console.WriteLine("Aufruf:");
         Console.WriteLine("  UvOptimierer.App <datei.xlsm> [--sa|--bt|--cpsat] [-o <ausgabe.xlsm>] [--seed <n>] [--verbessern]");
+        Console.WriteLine("                   [--bestand <Blatt>] [--bestand-gewicht <Score je WSt>]");
         Console.WriteLine();
         Console.WriteLine("Optionen:");
         Console.WriteLine("  --sa    Simulated Annealing");
@@ -137,5 +181,8 @@ internal static class Program
         Console.WriteLine("  -o     Ausgabedatei (Standard: <datei>_Ergebnis.<ext>)");
         Console.WriteLine("  --seed Zufalls-Seed für reproduzierbare SA-Läufe");
         Console.WriteLine("  --verbessern  Nachträgliche Lastausgleich-Verbesserung → L3/L4 + Diagnose3/4");
+        Console.WriteLine("  --bestand <Blatt>        Bestandsverteilung: CP-SAT weicht möglichst wenig davon ab");
+        Console.WriteLine("                           (überschreibt den Parameter „Bestandsverteilung (Blatt)“)");
+        Console.WriteLine("  --bestand-gewicht <n>    Abweichungs-Strafe je Wochenstunde (Standard 30, 0 = nur auswerten)");
     }
 }

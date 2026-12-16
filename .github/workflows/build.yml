@@ -1,0 +1,29 @@
+name: Build und Tests
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 8.0.x
+
+      - name: Pakete wiederherstellen
+        run: dotnet restore UvOptimierer.sln
+
+      - name: Bauen
+        run: dotnet build UvOptimierer.sln -c Release --no-restore
+
+      - name: Tests
+        run: dotnet test UvOptimierer.sln -c Release --no-build --verbosity normal

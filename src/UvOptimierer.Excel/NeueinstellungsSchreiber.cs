@@ -57,7 +57,7 @@ public sealed class NeueinstellungsSchreiber
     public (bool diagGefunden, string diagName) Erstelle(string datei)
     {
         using var wb = new XLWorkbook(datei);
-        var k = new ArbeitsmappeLeser().Lies(wb);
+        var k = new ArbeitsmappeLeser().LiesOhneBestand(wb);
 
         BedarfUndQualBerechnen(k);
         bool diagGefunden = LiesUeberlast(wb, out string diagName);

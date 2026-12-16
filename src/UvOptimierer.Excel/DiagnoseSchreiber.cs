@@ -365,6 +365,44 @@ public sealed class DiagnoseSchreiber
             FarbeZeile(ws, zRow, 1, 4, col);
             zRow++;
         }
+
+        // ---- 5. ABWEICHUNG VON DER BESTANDSVERTEILUNG (nur wenn ein Bestand geladen ist) ----
+        if (Referenz.Aktiv(k))
+        {
+            var v = Referenz.Vergleiche(k, loes.Zuweisung);
+            zRow++;
+            SectionHeader(ws, zRow, $"5. ABWEICHUNG VON DER BESTANDSVERTEILUNG ({v.Abweichend} von {v.MitBestand})", CH, 5);
+            zRow++;
+            string quelle = k.ReferenzQuelle != "" ? $"Blatt „{k.ReferenzQuelle}“" : "Bestandsverteilung";
+            ws.Cell(zRow, 1).Value =
+                $"{quelle}: {v.Gleich} von {v.MitBestand} Einträgen übernommen, {v.Abweichend} abweichend " +
+                $"({F2(v.WstAbweichend)} von {F2(v.WstMitBestand)} WSt). Abweichungs-Strafe: {F2(k.P.CpAbweichungGewicht)} je WSt.";
+            zRow++;
+            if (v.Abweichend == 0)
+            {
+                var c = ws.Cell(zRow, 1);
+                c.Value = "Alle Einträge mit Bestand behalten ihre Lehrkraft.";
+                c.Style.Font.Bold = true; c.Style.Font.FontColor = CGruen;
+                FarbeZeile(ws, zRow, 1, 5, COk); zRow++;
+            }
+            else
+            {
+                TableHeader(ws, zRow, new[] { "Klasse", "Fach", "WSt", "Bestand", "Lösung" }, CSH); zRow++;
+                for (int e = 0; e < k.NE; e++)
+                {
+                    var ein = k.Eintraege[e];
+                    if (!Regeln.IstBelegt(ein.ReferenzLehrer)) continue;
+                    if (Referenz.GleicheLehrkraft(ein.ReferenzLehrer, loes.Zuweisung[e])) continue;
+                    ws.Cell(zRow, 1).Value = ein.Klasse;
+                    ws.Cell(zRow, 2).Value = ein.Fach;
+                    SetzeZahl(ws, zRow, 3, ein.Wst, "0.00");
+                    ws.Cell(zRow, 4).Value = ein.ReferenzLehrer;
+                    ws.Cell(zRow, 5).Value = loes.Zuweisung[e];
+                    FarbeZeile(ws, zRow, 1, 5, Regeln.IstBelegt(loes.Zuweisung[e]) ? CWa : CFe);
+                    zRow++;
+                }
+            }
+        }
     }
 
     // ================================================================

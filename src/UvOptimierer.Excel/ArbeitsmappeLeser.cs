@@ -31,7 +31,29 @@ public sealed class ArbeitsmappeLeser
         var wuensche = LiesWuensche(wb);
         var eintraege = LiesEintraege(wb);
 
-        return new Kontext(lehrer, eintraege, wuensche, p) { Fachgruppen = fachgruppen };
+        string referenzQuelle = "";
+        if (!string.IsNullOrWhiteSpace(p.ReferenzBlatt))
+        {
+            referenzQuelle = p.ReferenzBlatt.Trim();
+            Referenz.Zuordnen(eintraege, LiesBestand(wb, referenzQuelle));
+        }
+
+        return new Kontext(lehrer, eintraege, wuensche, p)
+        {
+            Fachgruppen = fachgruppen,
+            ReferenzQuelle = referenzQuelle
+        };
+    }
+
+    /// <summary>
+    /// Liest die Arbeitsmappe ohne Bestandsverteilung – für Bedarfsanalyse und Simulation, damit
+    /// der Bestand dort keine Umverteilung auf hypothetische Lehrkräfte bremst.
+    /// </summary>
+    public Kontext LiesOhneBestand(IXLWorkbook wb)
+    {
+        var p = LiesParameter(wb);
+        p.ReferenzBlatt = "";
+        return Lies(wb, p);
     }
 
     public ScoreParameter LiesParameter(string pfad)
@@ -257,6 +279,12 @@ public sealed class ArbeitsmappeLeser
         p.GlobalMaxUeberlast = PNum(ws, wert, SpaltenLayout.ParamGlobalMaxUeber, "globalemax") ?? p.GlobalMaxUeberlast;
         if (p.GlobalMaxUeberlast < 0) p.GlobalMaxUeberlast = 0;
 
+        // Bestandsverteilung: keine feste Zeile, nur über das Label.
+        string bestand = PStrNurLabel(ws, wert, "bestandsverteilungblatt");
+        if (bestand != "" && bestand != "0") p.ReferenzBlatt = bestand;
+        p.CpAbweichungGewicht = PNumNurLabel(ws, wert, "cpsatabweichung") ?? p.CpAbweichungGewicht;
+        if (p.CpAbweichungGewicht < 0) p.CpAbweichungGewicht = 0;
+
         return p;
     }
 
@@ -279,6 +307,80 @@ public sealed class ArbeitsmappeLeser
     {
         int z = PZeile(ws, labelNorm);
         return S(ws.Cell(z > 0 ? z : fallbackZeile, wertSpalte));
+    }
+
+    /// <summary>Wie <see cref="PNum"/>, aber ohne feste Rückfallzeile (null, wenn das Label fehlt).</summary>
+    private static double? PNumNurLabel(IXLWorksheet ws, int wertSpalte, string labelNorm)
+    {
+        int z = PZeile(ws, labelNorm);
+        return z > 0 ? Num(ws.Cell(z, wertSpalte)) : null;
+    }
+
+    /// <summary>Wie <see cref="PStr"/>, aber ohne feste Rückfallzeile ("", wenn das Label fehlt).</summary>
+    private static string PStrNurLabel(IXLWorksheet ws, int wertSpalte, string labelNorm)
+    {
+        int z = PZeile(ws, labelNorm);
+        return z > 0 ? S(ws.Cell(z, wertSpalte)) : "";
+    }
+
+    // ===============================================================
+    // Bestandsverteilung (frei benanntes Blatt)
+    // ===============================================================
+
+    /// <summary>
+    /// Liest eine bestehende Verteilung aus einem frei benannten Blatt. Erkannt werden zwei Aufbauten:
+    /// wie „KlassenUV“ (Untis-Export: Lehrer, Fach, Klasse(n), optional Ignore (i)) oder wie „Klassen“
+    /// (Klasse, Fach, Lehrer (L1) – ersatzweise Lehrer oder Fix). Klassenangaben werden wie beim
+    /// Untis-Import an Leerzeichen und Semikolon getrennt; im Klassen-Aufbau übernehmen leere
+    /// Klassenzellen die Klasse der Zeile darüber.
+    /// </summary>
+    private static List<Referenz.Zeile> LiesBestand(IXLWorkbook wb, string blatt)
+    {
+        var ws = BlattOderNull(wb, blatt) ?? throw new InvalidOperationException(
+            $"Bestandsverteilung: Blatt „{blatt}\" fehlt in der Arbeitsmappe " +
+            "(Parameter „Bestandsverteilung (Blatt)\").");
+
+        int kopf = 0, cK = 0, cF = 0, cL = 0, cI = 0;
+        bool untis = false;
+        for (int r = 1; r <= 10 && kopf == 0; r++)
+        {
+            int f = Spalte(ws, r, "Fach");
+            if (f == 0) continue;
+            int kUntis = Spalte(ws, r, "Klasse(n)");
+            int k = kUntis > 0 ? kUntis : Spalte(ws, r, "Klasse");
+            int l = Spalte(ws, r, "Lehrer (L1)", "Lehrer L1");
+            if (l == 0) l = Spalte(ws, r, "Lehrer");
+            if (l == 0) l = Spalte(ws, r, "Fix");
+            if (k == 0 || l == 0) continue;
+            kopf = r; cK = k; cF = f; cL = l;
+            untis = kUntis > 0;
+            cI = Spalte(ws, r, "Ignore (i)");
+        }
+        if (kopf == 0)
+            throw new InvalidOperationException(
+                $"Bestandsverteilung: In „{blatt}\" wurde keine Kopfzeile mit Klasse(n), Fach und Lehrer gefunden.");
+
+        int letzte = Math.Max(LetzteZeile(ws, cF), LetzteZeile(ws, cK));
+        var zeilen = new List<Referenz.Zeile>();
+        string aktK = "";
+        for (int r = kopf + 1; r <= letzte; r++)
+        {
+            if (cI > 0 && S(ws.Cell(r, cI)).Equals("i", StringComparison.OrdinalIgnoreCase)) continue;
+            string fach = NormLeerzeichen(S(ws.Cell(r, cF)));
+            string klasse = S(ws.Cell(r, cK));
+            if (!untis)
+            {
+                if (klasse != "") aktK = klasse;
+                else klasse = aktK;
+            }
+            if (klasse == "" || fach == "") continue;
+            string lehrer = S(ws.Cell(r, cL));
+            if (lehrer == "") lehrer = "?";
+            foreach (var einzel in NormLeerzeichen(klasse.Replace(';', ' '))
+                         .Split(' ', StringSplitOptions.RemoveEmptyEntries))
+                zeilen.Add(new Referenz.Zeile(einzel, fach, lehrer));
+        }
+        return zeilen;
     }
 
     // ===============================================================

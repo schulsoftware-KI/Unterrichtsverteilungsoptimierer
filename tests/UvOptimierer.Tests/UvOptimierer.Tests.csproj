@@ -12,5 +12,6 @@
   </ItemGroup>
   <ItemGroup>
     <ProjectReference Include="..\..\src\UvOptimierer.Core\UvOptimierer.Core.csproj" />
+    <ProjectReference Include="..\..\src\UvOptimierer.CpSat\UvOptimierer.CpSat.csproj" />
   </ItemGroup>
 </Project>

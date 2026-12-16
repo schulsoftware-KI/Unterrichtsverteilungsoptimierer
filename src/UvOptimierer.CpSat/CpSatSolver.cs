@@ -25,6 +25,12 @@ namespace UvOptimierer.CpSat;
 /// deshalb anschließend mit demselben <see cref="Score.GesamtScore"/> wie die anderen
 /// Verfahren bewertet, sodass die Lösungen vergleichbar bleiben.
 /// </para>
+/// <para>
+/// <b>Bestandsverteilung:</b> Ist eine Bestandsverteilung geladen (<see cref="Eintrag.ReferenzLehrer"/>),
+/// erhält jede Zuordnung, die die Lehrkraft laut Bestand beibehält, je Wochenstunde den Bonus
+/// <see cref="ScoreParameter.CpAbweichungGewicht"/>. Das entspricht einer Strafe je abweichender
+/// Wochenstunde; alle harten Bedingungen gelten unverändert.
+/// </para>
 /// </summary>
 public sealed class CpSatSolver : ILoesungsSolver
 {
@@ -144,6 +150,7 @@ public sealed class CpSatSolver : ILoesungsSolver
         for (int i = 0; i < nL; i++) { teacherTerms[i] = new(); teacherUvTerms[i] = new(); }
 
         var ziel = LinearExpr.NewBuilder();
+        bool mitBestand = k.P.CpAbweichungGewicht > 0 && Referenz.Aktiv(k);
 
         for (int sIdx = 0; sIdx < slots.Count; sIdx++)
         {
@@ -163,6 +170,16 @@ public sealed class CpSatSolver : ILoesungsSolver
                 long koeff = 0;
                 foreach (int e in slot.Members)
                     koeff += (long)Math.Round(StatischerScore(k, t, e) * ScoreScale);
+                if (mitBestand)
+                {
+                    // Bonus je Wochenstunde, die bei der Lehrkraft laut Bestand bleibt.
+                    double stunden = 0;
+                    foreach (int e in slot.Members)
+                        if (Referenz.GleicheLehrkraft(k.Eintraege[e].ReferenzLehrer, k.Lehrer[t].Name))
+                            stunden += Referenz.Gewicht(k.Eintraege[e]);
+                    if (stunden > 0)
+                        koeff += (long)Math.Round(k.P.CpAbweichungGewicht * stunden * ScoreScale);
+                }
                 if (koeff != 0) ziel.AddTerm(v, koeff);
             }
 

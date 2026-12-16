@@ -123,6 +123,8 @@ public sealed class ArbeitsmappeSchreiber
         Setze("cpsatunbesetzt", "CP-SAT Unbesetzt-Strafe (Score/Eintrag)", p.CpUnbesetztGewicht);
         Setze("hartetoleranz", "Harte Toleranzgrenzen (0/1)", p.HarteGrenzen ? 1 : 0);
         Setze("globalemax", "Globale Max-Überlast (WSt)", p.GlobalMaxUeberlast);
+        SetzeText("bestandsverteilungblatt", "Bestandsverteilung (Blatt)", p.ReferenzBlatt);
+        Setze("cpsatabweichung", "CP-SAT Abweichungs-Strafe (Score/Std)", p.CpAbweichungGewicht);
     }
 
     /// <summary>Schreibt die nachverbesserten Lösungen L3/L4; Spalten über die Kopfzeile gefunden.</summary>

@@ -31,4 +31,10 @@ public sealed class Eintrag
 
     /// <summary>Gehört der Eintrag zur Oberstufe (Klassenname enthält ef/q1/q2).</summary>
     public bool IstOberstufe { get; init; }
+
+    /// <summary>
+    /// Lehrkraft laut Bestandsverteilung („?" = kein Bestand). Wird von
+    /// <see cref="Referenz.Zuordnen"/> gesetzt; CP-SAT bevorzugt Lösungen, die sie beibehalten.
+    /// </summary>
+    public string ReferenzLehrer { get; set; } = "?";
 }
