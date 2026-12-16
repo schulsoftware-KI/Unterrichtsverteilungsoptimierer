@@ -23,6 +23,9 @@ public sealed class Kontext
     public IReadOnlyDictionary<string, string> Fachgruppen { get; init; }
         = new Dictionary<string, string>(StringComparer.Ordinal);
 
+    /// <summary>Name des Blatts, aus dem die Bestandsverteilung stammt („" = keine).</summary>
+    public string ReferenzQuelle { get; init; } = "";
+
     public int NL => Lehrer.Count;
     public int NE => Eintraege.Count;
     public int NW => Wuensche.Count;

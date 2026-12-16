@@ -341,6 +341,17 @@ public sealed class HauptFormular : Form
             log.Report("  (bearbeitete Parameter aus dem Editor werden verwendet)");
         int fixiert = k.Eintraege.Count(e => Regeln.IstFixiert(e.UrsprungsLehrer));
         log.Report($"  {k.NL} Lehrkräfte, {k.NE} Einträge ({fixiert} fixiert), {k.NW} Wünsche.");
+        bool mitBestand = Referenz.Aktiv(k);
+        if (mitBestand)
+        {
+            int mitRef = k.Eintraege.Count(e => Regeln.IstBelegt(e.ReferenzLehrer));
+            log.Report($"  Bestandsverteilung aus Blatt „{k.ReferenzQuelle}“: {mitRef} Einträge zugeordnet, " +
+                       $"Abweichungs-Strafe {k.P.CpAbweichungGewicht:0.##} je WSt.");
+            if (verfahren != 2)
+                log.Report("  Hinweis: Die Bestandsverteilung steuert nur CP-SAT; bei diesem Verfahren wird sie nur ausgewertet.");
+            else if (k.P.CpAbweichungGewicht <= 0)
+                log.Report("  Hinweis: Abweichungs-Strafe ist 0 – der Bestand wird nur ausgewertet.");
+        }
 
         Optimierer optimierer = verfahren switch
         {
@@ -359,6 +370,11 @@ public sealed class HauptFormular : Form
         if (!nurBeste)
             log.Report($"  Lösung 2: Score={erg.Loesung2.Score:0.0}, unbesetzt={erg.Loesung2.Unbesetzt}, "
                        + $"vollständig={(erg.Loesung2.Vollstaendig ? "ja" : "nein")}");
+        if (mitBestand)
+        {
+            BestandMelden(k, "Lösung 1", erg.Loesung1, log);
+            if (!nurBeste) BestandMelden(k, "Lösung 2", erg.Loesung2, log);
+        }
         log.Report($"  Dauer: {sw.Elapsed.TotalSeconds:0.0} s");
 
         if (erg.Warnung != null)
@@ -377,6 +393,13 @@ public sealed class HauptFormular : Form
         log.Report($"Schreibe {Path.GetFileName(ausgabe)} …");
         new ArbeitsmappeSchreiber().SchreibeUndSpeichere(eingabe, ausgabe, k, erg, verbessern, nurBeste);
         log.Report("Fertig.");
+    }
+
+    private static void BestandMelden(Kontext k, string titel, Loesung l, IProgress<string> log)
+    {
+        var v = Referenz.Vergleiche(k, l.Zuweisung);
+        log.Report($"  {titel}: {v.Abweichend} von {v.MitBestand} Einträgen weichen vom Bestand ab " +
+                   $"({v.WstAbweichend:0.##} von {v.WstMitBestand:0.##} WSt).");
     }
 
     private static string AusgabePfad(string eingabe)

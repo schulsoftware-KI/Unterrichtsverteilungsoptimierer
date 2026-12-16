@@ -47,6 +47,24 @@ UvOptimierer.sln
 Beide Verfahren erzeugen zwei Lösungen: Lösung 2 sperrt den ersten nicht-fixierten
 belegten Eintrag der ersten Lösung und erzwingt so eine Alternative.
 
+## Bestandsverteilung (CP-SAT): möglichst wenig Abweichung
+
+CP-SAT kann neben allen harten Bedingungen eine bestehende Verteilung berücksichtigen und
+sucht dann Lösungen, die möglichst wenige Wochenstunden anders vergeben.
+
+- **Blatt:** frei benannt, im Aufbau von `KlassenUV` (Lehrer, Fach, Klasse(n), optional
+  Ignore (i)) oder von `Klassen` (Klasse, Fach, Lehrer (L1) – ersatzweise Lehrer oder Fix).
+  Zuordnung je Klasse + Fach wie beim Untis-Import (`Referenz.Zuordnen`).
+- **Parameter** (Blatt `Parameter`, nur über das Label gefunden): `Bestandsverteilung (Blatt)`
+  und `CP-SAT Abweichungs-Strafe (Score/Std)` (Standard 30, 0 = nur auswerten); im Editor
+  Kategorie „6 Bestandsverteilung“, in der Konsole `--bestand <Blatt>` und
+  `--bestand-gewicht <n>`.
+- **Modell:** Jede Zuordnung, die die Lehrkraft laut Bestand beibehält, erhält je Wochenstunde
+  den Bonus = Abweichungs-Strafe. Unbesetzt bleibt dadurch nichts zusätzlich, harte Regeln
+  gelten unverändert.
+- **Auswertung:** Protokoll (Abweichungen je Lösung) und Abschnitt 5 der Diagnoseblätter.
+  Bedarfsanalyse und Simulation lesen die Mappe ohne Bestand (`LiesOhneBestand`).
+
 ## Individuelle Überlastgrenze
 Neue optionale Spalte **„Max-Überlast"** in `Lehrerliste` (Header wird dynamisch gesucht;
 fehlt sie, gilt keine Grenze). Wo gesetzt, gilt `IstWst ≤ SollWst + Max-Überlast`:
@@ -70,6 +88,14 @@ Einzeldatei (Windows x64, self-contained, native Bibliotheken eingebettet):
 dotnet publish src/UvOptimierer.Ui -c Release -p:PublishProfile=win-x64
 # Ergebnis: src/UvOptimierer.Ui/bin/Release/net8.0-windows/win-x64/publish/UvOptimierer.Ui.exe
 ```
+
+Wichtig: Nur die Datei im Ordner `publish` ist eigenständig. Die gleichnamige kleine Datei eine
+Ebene höher (`win-x64`) ist nur der Starter und braucht die DLLs daneben.
+
+Beim Veröffentlichen eines Releases auf GitHub baut der Workflow `.github/workflows/release.yml`
+diese Datei automatisch und hängt sie zusammen mit Beispieldatei, Anleitungen und
+`UV_Vergleich.bas` an das Release. Jeder Pull Request wird über `.github/workflows/build.yml`
+gebaut und getestet.
 
 ## Excel-Makro: UV-Vergleich mit Untis
 

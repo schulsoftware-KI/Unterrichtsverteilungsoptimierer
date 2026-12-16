@@ -1,0 +1,55 @@
+name: Release-Dateien
+
+# Baut beim Veröffentlichen eines Releases die eigenständige Programmdatei
+# (Windows x64, läuft ohne installiertes .NET) und hängt sie zusammen mit
+# Beispieldatei, Anleitungen und VBA-Modul an das Release.
+on:
+  release:
+    types: [published]
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: "Tag des Releases, an das die Dateien angehängt werden"
+        required: true
+
+permissions:
+  contents: write
+
+jobs:
+  dateien:
+    runs-on: windows-latest
+    env:
+      TAG: ${{ github.event.release.tag_name || inputs.tag }}
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ env.TAG }}
+
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 8.0.x
+
+      - name: Tests
+        run: dotnet test UvOptimierer.sln -c Release
+
+      - name: Programmdatei veröffentlichen
+        run: dotnet publish src/UvOptimierer.Ui -c Release -p:PublishProfile=win-x64
+
+      - name: Dateien an das Release hängen
+        shell: pwsh
+        run: |
+          $exe = "src/UvOptimierer.Ui/bin/Release/net8.0-windows/win-x64/publish/UvOptimierer.Ui.exe"
+          if (-not (Test-Path $exe)) { throw "Programmdatei fehlt: $exe" }
+          $mb = [math]::Round((Get-Item $exe).Length / 1MB, 1)
+          Write-Host "UvOptimierer.Ui.exe: $mb MB"
+          # Dateinamen ohne Leerzeichen (GitHub ersetzt Leerzeichen in Release-Dateien durch Punkte)
+          New-Item -ItemType Directory -Force release | Out-Null
+          Copy-Item $exe "release/UvOptimierer.Ui.exe"
+          Copy-Item "Beispieldatei.xlsm" "release/Beispieldatei.xlsm"
+          Copy-Item "UV- und Neueinstellungsoptimierung.docx" "release/UV-und-Neueinstellungsoptimierung.docx"
+          Copy-Item "Kurzfassung UV-Erstellung.docx" "release/Kurzfassung-UV-Erstellung.docx"
+          Copy-Item "Makro-Uebersicht.docx" "release/Makro-Uebersicht.docx"
+          Copy-Item "Tabellen-Uebersicht.docx" "release/Tabellen-Uebersicht.docx"
+          Copy-Item "vba/UV_Vergleich.bas" "release/UV_Vergleich.bas"
+          gh release upload $env:TAG (Get-ChildItem release).FullName --clobber

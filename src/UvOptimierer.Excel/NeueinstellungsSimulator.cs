@@ -37,7 +37,7 @@ public sealed class NeueinstellungsSimulator
     public int Erstelle(string datei, ILoesungsSolver solver, IProgress<string>? log)
     {
         using var wb = new XLWorkbook(datei);
-        var basis = new ArbeitsmappeLeser().Lies(wb);
+        var basis = new ArbeitsmappeLeser().LiesOhneBestand(wb);
         var profile = LiesProfile(wb);
         if (profile.Count == 0)
             throw new InvalidOperationException(
@@ -71,7 +71,7 @@ public sealed class NeueinstellungsSimulator
     public int ErstelleKombi(string datei, ILoesungsSolver solver, IProgress<string>? log)
     {
         using var wb = new XLWorkbook(datei);
-        var basis = new ArbeitsmappeLeser().Lies(wb);
+        var basis = new ArbeitsmappeLeser().LiesOhneBestand(wb);
         var profile = LiesProfile(wb);
         if (profile.Count == 0)
             throw new InvalidOperationException(
