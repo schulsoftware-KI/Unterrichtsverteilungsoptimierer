@@ -2,7 +2,8 @@ Attribute VB_Name = "UV_Vergleich"
 Option Explicit
 
 ' ==========================================================================
-' UV-Vergleich: Untis-Unterrichtsverteilung (Blatt "KlassenUV") gegen die
+' UV-Vergleich: Untis-Unterrichtsverteilung (Standard: Blatt "KlassenUV_Untis",
+' die Sicherung von "KlassenUV"; fehlt sie, "KlassenUV") gegen die
 ' Loesungen im Blatt "Klassen" (Spalten Lehrer (L1) ... Lehrer (L4)).
 '
 ' Makro UV_Vergleich_Erstellen erzeugt:
@@ -68,11 +69,13 @@ Private pU() As Long, pK() As Long
 Public Sub UV_Vergleich_Erstellen()
     Dim quelle As String, eingabe As String, liste As String
     Dim sel As Long, s As Long, alteBerechnung As Long
-    Dim wsUV As Worksheet, wsK As Worksheet
+    Dim wsUV As Worksheet, wsK As Worksheet, vorschlag As String
 
+    vorschlag = "KlassenUV_Untis"
+    If BlattOderNichts(vorschlag) Is Nothing Then vorschlag = "KlassenUV"
     quelle = InputBox("Mit welchem Blatt sollen die Lösungen verglichen werden?" & vbCrLf & _
                       "(Untis-Tabelle ""Unterricht-Alle"" im Aufbau von KlassenUV, " & _
-                      "mit allen Lehrkräften)", "UV-Vergleich", "KlassenUV")
+                      "mit allen Lehrkräften)", "UV-Vergleich", vorschlag)
     If quelle = "" Then Exit Sub
     Set wsUV = BlattOderNichts(quelle)
     If wsUV Is Nothing Then MsgBox "Blatt """ & quelle & """ fehlt.", vbCritical: Exit Sub
