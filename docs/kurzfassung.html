@@ -145,10 +145,15 @@ Verbesserung (L3/L4)</strong> setzen.</li>
 <li><strong>Optimieren</strong> klicken. Das Protokoll zeigt Score,
 unbesetzte Einträge, „vollständig ja/nein“ und die Dauer – bei Problemen
 eine Meldung „ACHTUNG“.</li>
-<li>Das Ergebnis steht in
-<strong>„&lt;Dateiname&gt;_Ergebnis.xlsm“</strong> im selben Ordner; die
-Ausgangsdatei bleibt unverändert. Jeder Lauf überschreibt diese Datei –
-ein Ergebnis, das bleiben soll, vorher umbenennen.</li>
+<li>Voreingestellt schreibt das Programm die Lösung direkt in die
+gewählte Arbeitsmappe; ohne den Haken „Ergebnis in die Ausgangsdatei
+schreiben“ entsteht stattdessen
+<strong>„&lt;Dateiname&gt;_Ergebnis.xlsm“</strong>. Die Lösung steht in
+„Klassen“, Spalte „Lehrer (L1)“, dazu die Diagnoseblätter; die Makros
+bleiben erhalten. Vorher legt es im selben Ordner
+„&lt;Dateiname&gt;_Sicherung.xlsm“ mit dem Stand vor dem Lauf an – sie
+wird bei jedem Lauf ersetzt. Ist die Datei noch in Excel geöffnet,
+bricht das Programm vor dem Rechnen mit einem Hinweis ab.</li>
 </ol>
 <table>
 <thead>
@@ -186,10 +191,11 @@ ein Ergebnis, das bleiben soll, vorher umbenennen.</li>
 </tr>
 </tbody>
 </table>
-<p>Die verwendeten Parameter werden in der Ergebnisdatei mitgeschrieben,
-sodass jeder Lauf nachvollziehbar bleibt. Die Nachverbesserung ist ein
-reiner Lastausgleich unter Wahrung aller harten Regeln; sie kann eine
-Lösung nicht verschlechtern.</p>
+<p>Parameter aus dem Editor „Parameter …“ gelten nur für den Lauf;
+dauerhafte Änderungen im Blatt „Parameter“ vornehmen. In eine eigene
+„_Ergebnis“-Datei schreibt das Programm die verwendeten Parameter mit.
+Die Nachverbesserung ist ein reiner Lastausgleich unter Wahrung aller
+harten Regeln; sie kann eine Lösung nicht verschlechtern.</p>
 <h3 id="nah-an-einer-bestehenden-verteilung-bleiben-optional">Nah an
 einer bestehenden Verteilung bleiben (optional)</h3>
 <p>CP-SAT kann zusätzlich zu allen Regeln eine bestehende Verteilung
@@ -201,7 +207,7 @@ Regeln, Besetzung oder Last lohnt.</p>
 <li><strong>Bestand bereitstellen:</strong> am einfachsten die Sicherung
 „KlassenUV_Untis“ aus Abschnitt 1, Schritt 2. Möglich ist jedes Blatt im
 Aufbau von „KlassenUV“ oder von „Klassen“, z. B. eine Kopie von
-„Klassen“ aus einer früheren Ergebnisdatei.</li>
+„Klassen“ aus einem früheren Lauf.</li>
 <li><strong>Parameter setzen:</strong> im Blatt „Parameter“ die beiden
 Zeilen ganz unten ausfüllen. In der Beispieldatei sind sie schon
 vorhanden; in einer älteren eigenen Mappe ergänzen (Label in Spalte A,
@@ -225,7 +231,7 @@ entfernen.</p>
 <h2 id="3-ergebnis-prüfen">3. Ergebnis prüfen</h2>
 <p>Eine Lösung ist brauchbar, wenn alle Stunden belegt sind und keine
 Lehrkraft außerhalb der Toleranz liegt. Das zeigen die Diagnoseblätter
-in der Ergebnisdatei:</p>
+in der optimierten Arbeitsmappe:</p>
 <ul>
 <li><strong>Abschnitt 2 „Nicht belegte Stunden“</strong> meldet „Alle
 Stunden belegt.“</li>
@@ -253,8 +259,9 @@ importieren einfügen. Das Makro braucht die Untis-Verteilung mit allen
 Lehrkräften – am einfachsten die Sicherung „KlassenUV_Untis“ aus
 Abschnitt 1, Schritt 2. Fehlt sie, die Untis-Tabelle „Unterricht-Alle“
 erneut in ein Blatt im Aufbau von „KlassenUV“ einfügen. Dann in der
-Datei mit den Lösungen Alt+F8 → „UV_Vergleich_Erstellen“ und als
-Vergleichsblatt „KlassenUV_Untis“ angeben.</p>
+Datei mit den Lösungen Alt+F8 → „UV_Vergleich_Erstellen“ starten; als
+Vergleichsblatt ist „KlassenUV_Untis“ vorgeschlagen (fehlt es,
+„KlassenUV“).</p>
 <ul>
 <li>Blatt „UV_Vergleich“: je Klasse und Fach die Lösungsspalten farbig –
 grün gleich, orange geändert, blau neu besetzt, rot unbesetzt, grau
@@ -276,9 +283,7 @@ ausführen: Es liest GPU002.TXT ein und ersetzt in jeder Zeile den Lehrer
 </ol>
 <p>Das C#-Programm selbst exportiert nichts nach Untis. Soll eine andere
 Lösung nach Untis gehen, deren Lehrkräfte vorher in „Lehrer (L1)“
-übernehmen. Stehen die Makros in der Ergebnisdatei nicht zur Verfügung,
-Spalte „Lehrer (L1)“ in die Ausgangsdatei kopieren und das Makro dort
-ausführen.</p>
+übernehmen.</p>
 <h2 id="5-wichtigste-parameter">5. Wichtigste Parameter</h2>
 <p>Die Werte stehen im Blatt „Parameter“ in der Spalte „Wert“ (gelbe
 Felder). Für den Einstieg genügen diese:</p>
@@ -358,8 +363,8 @@ auswerten)</td>
 <tbody>
 <tr class="odd">
 <td>Datei lässt sich nicht laden oder speichern</td>
-<td>Ausgangs- und Ergebnisdatei in Excel schließen und erneut
-starten</td>
+<td>Datei in Excel schließen und erneut starten (das Programm prüft das
+vor dem Rechnen)</td>
 </tr>
 <tr class="even">
 <td>„ACHTUNG: CP-SAT: Keine zulässige Lösung“</td>
@@ -393,8 +398,9 @@ wiederholen oder in „Fix“ eintragen</td>
 </tr>
 <tr class="even">
 <td>Früheres Ergebnis ist weg</td>
-<td>Jeder Lauf überschreibt die „_Ergebnis“-Datei – vorher
-umbenennen</td>
+<td>Den Stand vor dem letzten Lauf enthält
+„&lt;Dateiname&gt;_Sicherung.xlsm“; Ergebnisse, die bleiben sollen,
+vorher als Kopie speichern</td>
 </tr>
 </tbody>
 </table>

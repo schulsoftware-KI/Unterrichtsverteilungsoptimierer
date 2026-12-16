@@ -154,8 +154,9 @@ dotnet run --project src/UvOptimierer.App -- "eingabe.xlsm" --cpsat
 dotnet run --project src/UvOptimierer.Ui
 ```
 
-Optionen: `--sa` / `--bt` / `--cpsat`, `-o <ausgabe>`, `--seed <n>` (reproduzierbare
-SA-Läufe). Ohne `-o` wird `<datei>_Ergebnis.<ext>` geschrieben. Das Zeitlimit der
+Optionen: `--sa` / `--bt` / `--cpsat`, `-o <ausgabe>`, `--original`, `--seed <n>` (reproduzierbare
+SA-Läufe). Ohne `-o` wird `<datei>_Ergebnis.<ext>` geschrieben. Mit `--original` schreibt der
+Runner in die Eingabedatei und legt vorher `<datei>_Sicherung.<ext>` an. Das Zeitlimit der
 Solver kommt aus dem Parameter-Blatt (Zeile 15).
 
 ## Status
@@ -199,7 +200,11 @@ Untis  ──►  "KlassenUV"           ─────────────�
 3. **Lehrerliste vervollständigen**: je Lehrkraft die unterrichtbaren Fächer, die
    Klassenleitung und – optional – individuelle Grenzen (siehe unten).
 4. **Optimieren** (Oberfläche: Datei wählen, Verfahren steht auf CP-SAT, „Optimieren"; oder
-   Konsole `UvOptimierer.App <datei.xlsm>`). Das Ergebnis landet in `<datei>_Ergebnis.<ext>`.
+   Konsole `UvOptimierer.App <datei.xlsm>`). Die Oberfläche schreibt das Ergebnis standardmäßig
+   direkt in die gewählte Mappe (Makros bleiben erhalten) und legt vorher `<datei>_Sicherung.<ext>`
+   an; ist die Datei noch in Excel geöffnet, bricht sie vor dem Rechnen ab. Ohne den Haken
+   „Ergebnis in die Ausgangsdatei schreiben“ – und in der Konsole ohne `--original` – entsteht
+   `<datei>_Ergebnis.<ext>`.
 5. **Ergebnis nach Untis zurückspielen**: Die zugeteilten Lehrkräfte stehen im Blatt
    `Klassen` in **Spalte D** („Lehrer (L1)"). Diese Spalte wird zusammen mit Klasse und Fach
    in das Untis-Import-Format übernommen (in der Regel manuell bzw. über die gewohnte
