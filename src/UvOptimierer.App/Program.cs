@@ -29,7 +29,8 @@ internal static class Program
         }
 
         string verfahren = VerfahrenAusArgumenten(args);
-        string ausgabe = AusgabePfad(args, eingabe);
+        bool original = args.Any(a => a.ToLowerInvariant() is "--original" or "--inplace");
+        string ausgabe = original ? eingabe : AusgabePfad(args, eingabe);
         int? seed = SeedAusArgumenten(args);
         bool verbessern = args.Any(a => a.ToLowerInvariant() is "--verbessern" or "--improve" or "-v");
         string? bestand = WertNach(args, "--bestand");
@@ -37,6 +38,7 @@ internal static class Program
 
         try
         {
+            ArbeitsmappeSchreiber.PruefeSchreibbar(ausgabe);
             Console.WriteLine($"Lese {Path.GetFileName(eingabe)} …");
             var leser = new ArbeitsmappeLeser();
             ScoreParameter? p = null;
@@ -96,9 +98,12 @@ internal static class Program
             if (verbessern)
                 Console.WriteLine($"Nachträgliche Verbesserung aktiv (L1→L3, L2→L4, Zeitlimit {k.P.Zeitlimit:0} s je Lösung) …");
 
+            bool inPlace = string.Equals(Path.GetFullPath(eingabe), Path.GetFullPath(ausgabe), StringComparison.OrdinalIgnoreCase);
+            if (inPlace)
+                Console.WriteLine($"Sicherung des Stands vor dem Lauf: {Path.GetFileName(ArbeitsmappeSchreiber.SichereKopie(eingabe))}");
             Console.WriteLine($"Schreibe Ergebnis nach {Path.GetFileName(ausgabe)} …");
             var schreiber = new ArbeitsmappeSchreiber();
-            schreiber.SchreibeUndSpeichere(eingabe, ausgabe, k, erg, verbessern);
+            schreiber.SchreibeUndSpeichere(eingabe, ausgabe, k, erg, verbessern, parameterSchreiben: !inPlace);
             Console.WriteLine("Fertig.");
             return 0;
         }
@@ -171,7 +176,7 @@ internal static class Program
         Console.WriteLine("UV-Optimierer – Unterrichtsverteilung");
         Console.WriteLine();
         Console.WriteLine("Aufruf:");
-        Console.WriteLine("  UvOptimierer.App <datei.xlsm> [--sa|--bt|--cpsat] [-o <ausgabe.xlsm>] [--seed <n>] [--verbessern]");
+        Console.WriteLine("  UvOptimierer.App <datei.xlsm> [--sa|--bt|--cpsat] [-o <ausgabe.xlsm> | --original] [--seed <n>] [--verbessern]");
         Console.WriteLine("                   [--bestand <Blatt>] [--bestand-gewicht <Score je WSt>]");
         Console.WriteLine();
         Console.WriteLine("Optionen:");
@@ -179,6 +184,7 @@ internal static class Program
         Console.WriteLine("  --bt    Backtracking + Constraint-Propagation");
         Console.WriteLine("  --cpsat CP-SAT (OR-Tools) – Standard");
         Console.WriteLine("  -o     Ausgabedatei (Standard: <datei>_Ergebnis.<ext>)");
+        Console.WriteLine("  --original  Ergebnis in die Ausgangsdatei schreiben; vorher Sicherung <datei>_Sicherung.<ext>");
         Console.WriteLine("  --seed Zufalls-Seed für reproduzierbare SA-Läufe");
         Console.WriteLine("  --verbessern  Nachträgliche Lastausgleich-Verbesserung → L3/L4 + Diagnose3/4");
         Console.WriteLine("  --bestand <Blatt>        Bestandsverteilung: CP-SAT weicht möglichst wenig davon ab");

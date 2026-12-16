@@ -19,6 +19,7 @@ public sealed class HauptFormular : Form
     private readonly NumericUpDown _numSeed = new() { Minimum = 0, Maximum = int.MaxValue, Value = 42, Width = 120, Enabled = false };
     private readonly CheckBox _chkVerbessern = new() { Text = "Nachträgliche Verbesserung (L3/L4)", AutoSize = true, Margin = new Padding(16, 3, 3, 3) };
     private readonly CheckBox _chkNurBeste = new() { Text = "Nur beste Lösung (spart Diagnose 2–4)", AutoSize = true, Checked = true, Margin = new Padding(16, 3, 3, 3) };
+    private readonly CheckBox _chkAusgangsdatei = new() { Text = "Ergebnis in die Ausgangsdatei schreiben (vorher Sicherung „…_Sicherung“)", AutoSize = true, Checked = true, Margin = new Padding(16, 3, 3, 3) };
     private readonly Button _btnParameter = new() { Text = "Parameter …", AutoSize = true, Margin = new Padding(16, 3, 3, 3) };
     private readonly Button _btnAnalyse = new() { Text = "Bedarfsanalyse …", AutoSize = true, Margin = new Padding(8, 3, 3, 3) };
     private readonly Button _btnSimulation = new() { Text = "Simulation …", AutoSize = true, Margin = new Padding(8, 3, 3, 3) };
@@ -100,6 +101,7 @@ public sealed class HauptFormular : Form
         var optionenZeile = new FlowLayoutPanel { AutoSize = true, WrapContents = false, FlowDirection = FlowDirection.TopDown };
         optionenZeile.Controls.Add(_chkVerbessern);
         optionenZeile.Controls.Add(_chkNurBeste);
+        optionenZeile.Controls.Add(_chkAusgangsdatei);
         oben.Controls.Add(optionenZeile, 1, 2);
 
         oben.Controls.Add(new Label { Text = "Werkzeuge:", AutoSize = true, Anchor = AnchorStyles.Left, Margin = new Padding(3, 8, 3, 3) }, 0, 3);
@@ -308,7 +310,19 @@ public sealed class HauptFormular : Form
         int? seed = _chkSeed.Checked ? (int)_numSeed.Value : null;
         bool verbessern = _chkVerbessern.Checked;
         bool nurBeste = _chkNurBeste.Checked;
+        bool inAusgangsdatei = _chkAusgangsdatei.Checked;
         string ausgabe = AusgabePfad(eingabe);
+
+        // Vor dem (evtl. langen) Lauf prüfen, ob die Zieldatei geschrieben werden kann.
+        try
+        {
+            ArbeitsmappeSchreiber.PruefeSchreibbar(ausgabe);
+        }
+        catch (IOException ex)
+        {
+            MessageBox.Show(this, ex.Message, "Datei geöffnet", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+            return;
+        }
 
         SteuerungAktiv(false);
         _txtLog.Clear();
@@ -317,8 +331,10 @@ public sealed class HauptFormular : Form
         try
         {
             await Task.Run(() => Optimieren(eingabe, ausgabe, verfahren, seed, verbessern, nurBeste, _parameterOverride, log));
-            MessageBox.Show(this, $"Fertig. Ergebnis gespeichert:\n{ausgabe}",
-                "Optimierung", MessageBoxButtons.OK, MessageBoxIcon.Information);
+            string text = inAusgangsdatei
+                ? $"Fertig. Ergebnis in die Ausgangsdatei geschrieben:\n{ausgabe}\n\nStand vor dem Lauf:\n{ArbeitsmappeSchreiber.SicherungsPfad(eingabe)}"
+                : $"Fertig. Ergebnis gespeichert:\n{ausgabe}";
+            MessageBox.Show(this, text, "Optimierung", MessageBoxButtons.OK, MessageBoxIcon.Information);
         }
         catch (Exception ex)
         {
@@ -390,8 +406,21 @@ public sealed class HauptFormular : Form
         else if (verbessern)
             log.Report($"Nachträgliche Verbesserung aktiv (L1→L3, L2→L4, Zeitlimit {k.P.Zeitlimit:0} s je Lösung) …");
 
-        log.Report($"Schreibe {Path.GetFileName(ausgabe)} …");
-        new ArbeitsmappeSchreiber().SchreibeUndSpeichere(eingabe, ausgabe, k, erg, verbessern, nurBeste);
+        bool inPlace = string.Equals(Path.GetFullPath(eingabe), Path.GetFullPath(ausgabe), StringComparison.OrdinalIgnoreCase);
+        if (inPlace)
+        {
+            string sicherung = ArbeitsmappeSchreiber.SichereKopie(eingabe);
+            log.Report($"Sicherung des Stands vor dem Lauf: {Path.GetFileName(sicherung)}");
+            if (parameterOverride != null)
+                log.Report("  Hinweis: Die Parameter aus dem Editor gelten nur für diesen Lauf; das Blatt „Parameter“ bleibt unverändert.");
+            log.Report($"Schreibe Ergebnis in die Ausgangsdatei {Path.GetFileName(ausgabe)} …");
+        }
+        else
+        {
+            log.Report($"Schreibe {Path.GetFileName(ausgabe)} …");
+        }
+        new ArbeitsmappeSchreiber().SchreibeUndSpeichere(eingabe, ausgabe, k, erg, verbessern, nurBeste,
+                                                         parameterSchreiben: !inPlace);
         log.Report("Fertig.");
     }
 
@@ -402,8 +431,9 @@ public sealed class HauptFormular : Form
                    $"({v.WstAbweichend:0.##} von {v.WstMitBestand:0.##} WSt).");
     }
 
-    private static string AusgabePfad(string eingabe)
+    private string AusgabePfad(string eingabe)
     {
+        if (_chkAusgangsdatei.Checked) return eingabe;
         string dir = Path.GetDirectoryName(eingabe) ?? ".";
         string name = Path.GetFileNameWithoutExtension(eingabe);
         string ext = Path.GetExtension(eingabe);
@@ -423,6 +453,7 @@ public sealed class HauptFormular : Form
         _numSeed.Enabled = an && _chkSeed.Checked;
         _chkVerbessern.Enabled = an;
         _chkNurBeste.Enabled = an;
+        _chkAusgangsdatei.Enabled = an;
         _btnStart.Enabled = an;
         _btnStart.Text = an ? "Optimieren" : "läuft …";
     }

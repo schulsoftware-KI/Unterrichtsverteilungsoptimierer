@@ -13,14 +13,43 @@ public sealed class ArbeitsmappeSchreiber
 {
     /// <summary>
     /// Öffnet <paramref name="quellPfad"/>, trägt die Lösungen ein und speichert unter
-    /// <paramref name="zielPfad"/> (kann identisch mit der Quelle sein).
+    /// <paramref name="zielPfad"/>. Ist das Ziel die Quelle selbst, wird zuerst in eine Hilfsdatei
+    /// im selben Ordner gespeichert und diese dann über die Quelle kopiert – so bleibt die
+    /// Ausgangsdatei heil, falls das Speichern scheitert. Makros (.xlsm) bleiben erhalten.
     /// </summary>
+    /// <param name="parameterSchreiben">Verwendete Parameter ins Blatt „Parameter“ zurückschreiben.</param>
     public void SchreibeUndSpeichere(string quellPfad, string zielPfad, Kontext k, OptimierungsErgebnis erg,
-                                     bool verbessern = false, bool nurBeste = false)
+                                     bool verbessern = false, bool nurBeste = false, bool parameterSchreiben = true)
     {
-        using var wb = new XLWorkbook(quellPfad);
+        bool inPlace = string.Equals(Path.GetFullPath(quellPfad), Path.GetFullPath(zielPfad),
+                                     StringComparison.OrdinalIgnoreCase);
+        string hilfsdatei = Path.Combine(Path.GetDirectoryName(Path.GetFullPath(zielPfad)) ?? ".",
+            Path.GetFileNameWithoutExtension(zielPfad) + ".uvopt-tmp" + Path.GetExtension(zielPfad));
+
+        using (var wb = new XLWorkbook(quellPfad))
+        {
+            SchreibeInMappe(wb, k, erg, verbessern, nurBeste, parameterSchreiben);
+            wb.SaveAs(inPlace ? hilfsdatei : zielPfad);
+        }
+
+        if (inPlace)
+        {
+            try
+            {
+                File.Copy(hilfsdatei, zielPfad, overwrite: true);
+            }
+            finally
+            {
+                try { File.Delete(hilfsdatei); } catch (IOException) { /* bleibt liegen, harmlos */ }
+            }
+        }
+    }
+
+    private void SchreibeInMappe(XLWorkbook wb, Kontext k, OptimierungsErgebnis erg,
+                                 bool verbessern, bool nurBeste, bool parameterSchreiben)
+    {
         Schreibe(wb, k, erg, nurBeste);
-        SchreibeParameter(wb, k.P);
+        if (parameterSchreiben) SchreibeParameter(wb, k.P);
 
         var diagnose = new DiagnoseSchreiber();
         if (verbessern && !nurBeste)
@@ -41,10 +70,43 @@ public sealed class ArbeitsmappeSchreiber
 
         Inhaltsverzeichnis.Erzeuge(wb);
         BlattReihenfolge.Ordne(wb);
-        if (string.Equals(quellPfad, zielPfad, StringComparison.OrdinalIgnoreCase))
-            wb.Save();
-        else
-            wb.SaveAs(zielPfad);
+    }
+
+    /// <summary>Pfad der Sicherungskopie: „&lt;Datei&gt;_Sicherung.&lt;ext&gt;“ im selben Ordner.</summary>
+    public static string SicherungsPfad(string pfad)
+    {
+        string dir = Path.GetDirectoryName(Path.GetFullPath(pfad)) ?? ".";
+        return Path.Combine(dir, Path.GetFileNameWithoutExtension(pfad) + "_Sicherung" + Path.GetExtension(pfad));
+    }
+
+    /// <summary>Kopiert <paramref name="pfad"/> nach <see cref="SicherungsPfad"/> (überschreibt eine ältere Sicherung).</summary>
+    public static string SichereKopie(string pfad)
+    {
+        string ziel = SicherungsPfad(pfad);
+        File.Copy(pfad, ziel, overwrite: true);
+        return ziel;
+    }
+
+    /// <summary>
+    /// Prüft, ob <paramref name="pfad"/> geschrieben werden kann (nicht in Excel geöffnet, nicht
+    /// schreibgeschützt). Wirft sonst eine verständliche Ausnahme. Fehlt die Datei, ist alles gut.
+    /// </summary>
+    public static void PruefeSchreibbar(string pfad)
+    {
+        if (!File.Exists(pfad)) return;
+        try
+        {
+            using var fs = new FileStream(pfad, FileMode.Open, FileAccess.ReadWrite, FileShare.None);
+        }
+        catch (UnauthorizedAccessException)
+        {
+            throw new IOException($"„{Path.GetFileName(pfad)}“ ist schreibgeschützt und kann nicht überschrieben werden.");
+        }
+        catch (IOException)
+        {
+            throw new IOException($"„{Path.GetFileName(pfad)}“ ist noch geöffnet (z. B. in Excel). "
+                                  + "Bitte die Datei schließen und erneut starten.");
+        }
     }
 
     /// <summary>Trägt die Lösung(en) ein. Ergebnisspalten werden über die Kopfzeile gefunden
