@@ -86,6 +86,13 @@ href="https://github.com/schulsoftware-KI/Unterrichtsverteilungsoptimierer/raw/m
 <li><strong>Unterricht importieren:</strong> In Untis die Tabelle
 „Unterricht-Alle“ öffnen und per Copy &amp; Paste in das Blatt
 „KlassenUV“ einfügen.</li>
+<li><strong>Sicherung anlegen (empfohlen):</strong> Bevor Lehrkräfte
+gelöscht oder durch „?“ ersetzt werden, das Blatt „KlassenUV“ kopieren
+(Rechtsklick auf das Blattregister → Verschieben oder kopieren → Kopie
+erstellen) und die Kopie z. B. „KlassenUV_Untis“ nennen. Sie enthält die
+vollständige Untis-Verteilung mit allen Lehrkräften und dient später als
+Vergleichsgrundlage für das Makro „UV_Vergleich_Erstellen“ (Abschnitt
+3).</li>
 <li><strong>Fixierungen festlegen:</strong> In „KlassenUV“ in der Spalte
 „Lehrer“ nur die fest vorgegebenen Lehrkräfte stehen lassen, alle
 anderen löschen oder durch „?“ ersetzen. Nicht benötigte Zeilen ganz
@@ -188,12 +195,16 @@ nebeneinander. Passt eine Lösung noch nicht, Parameter anpassen
 (Abschnitt 5) und erneut optimieren.</p>
 <p><strong>Vergleich mit Untis (optional):</strong> Das Makro
 „UV_Vergleich_Erstellen“ zeigt, wo eine Lösung von der Untis-Verteilung
-abweicht. Einmalig die Datei <a
+abweicht. In der Beispieldatei ist es bereits enthalten; in eine eigene
+Arbeitsmappe die Datei <a
 href="https://github.com/schulsoftware-KI/Unterrichtsverteilungsoptimierer/raw/main/vba/UV_Vergleich.bas"><code>vba/UV_Vergleich.bas</code></a>
-aus dem Repository im VBA-Editor (Alt+F11) über Datei → Datei
-importieren einfügen. Die Untis-Tabelle „Unterricht-Alle“ mit allen
-Lehrkräften in ein Blatt im Aufbau von „KlassenUV“ kopieren, z. B.
-„KlassenUV_Untis“, dann Alt+F8 → „UV_Vergleich_Erstellen“.</p>
+aus dem Repository einmal im VBA-Editor (Alt+F11) über Datei → Datei
+importieren einfügen. Das Makro braucht die Untis-Verteilung mit allen
+Lehrkräften – am einfachsten die Sicherung „KlassenUV_Untis“ aus
+Abschnitt 1, Schritt 2. Fehlt sie, die Untis-Tabelle „Unterricht-Alle“
+erneut in ein Blatt im Aufbau von „KlassenUV“ einfügen. Dann in der
+Datei mit den Lösungen Alt+F8 → „UV_Vergleich_Erstellen“ und als
+Vergleichsblatt „KlassenUV_Untis“ angeben.</p>
 <ul>
 <li>Blatt „UV_Vergleich“: je Klasse und Fach die Lösungsspalten farbig –
 grün gleich, orange geändert, blau neu besetzt, rot unbesetzt, grau

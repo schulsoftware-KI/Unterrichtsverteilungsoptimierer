@@ -75,8 +75,16 @@ dotnet publish src/UvOptimierer.Ui -c Release -p:PublishProfile=win-x64
 
 `vba/UV_Vergleich.bas` vergleicht die Untis-Unterrichtsverteilung (Blatt im Aufbau von
 `KlassenUV`, mit allen Lehrkräften) mit den Lösungen im Blatt `Klassen` (Lehrer L1–L4).
-Einmalig im VBA-Editor (Alt+F11) über *Datei → Datei importieren* in die Arbeitsmappe holen,
-dann `UV_Vergleich_Erstellen` starten. Ergebnis:
+In `Beispieldatei.xlsm` ist das Modul bereits enthalten; in eigene Arbeitsmappen einmal im
+VBA-Editor (Alt+F11) über *Datei → Datei importieren* holen, dann `UV_Vergleich_Erstellen` starten.
+
+**Tipp – Sicherung vor dem Ersetzen durch „?“:** Bevor in `KlassenUV` die nicht fixierten
+Lehrkräfte gelöscht oder durch „?“ ersetzt werden, das Blatt kopieren (Rechtsklick aufs
+Blattregister → *Verschieben oder kopieren* → *Kopie erstellen*) und z. B. `KlassenUV_Untis`
+nennen. Diese Kopie mit der vollständigen Untis-Verteilung gibt man später beim Vergleich als
+Untis-Blatt an. Der Import nach `Klassen` liest nur `KlassenUV`, die Kopie stört also nicht.
+
+Ergebnis:
 
 - Blatt `UV_Vergleich`: Legende mit Zählung je Status und Lösung, Tabelle `tblUVVergleich`
   je Klasse/Fach; Lösungsspalten farbig (gleich, geändert, neu besetzt, unbesetzt, offen,
@@ -151,7 +159,9 @@ Untis  ──►  "KlassenUV"           ─────────────�
 1. **Lehrer-Stammdaten aus Untis exportieren** und in das Blatt `Lehrer Stamm Untis`
    einfügen. Daraus werden die Soll-Anrechnungen (Soll/Woche − Anrechnung) berechnet und in
    die Spalte `Soll-Anrechnungen` der `Lehrerliste` geschrieben.
-2. **Unterrichtsverteilung aus Untis exportieren** und in das Blatt `KlassenUV` einfügen;
+2. **Unterrichtsverteilung aus Untis exportieren** und in das Blatt `KlassenUV` einfügen
+   (vor dem Ersetzen der nicht fixierten Lehrkräfte durch „?“ am besten eine Kopie des Blatts
+   als `KlassenUV_Untis` anlegen – sie dient später dem Vergleich mit `UV_Vergleich_Erstellen`);
    daraus wird das Blatt `Klassen` befüllt (Klasse, Fach, Wochenstunden, ggf. fixierte
    Lehrkräfte in Spalte F).
 3. **Lehrerliste vervollständigen**: je Lehrkraft die unterrichtbaren Fächer, die
