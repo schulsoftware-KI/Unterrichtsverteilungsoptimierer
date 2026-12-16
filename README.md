@@ -89,6 +89,14 @@ dotnet publish src/UvOptimierer.Ui -c Release -p:PublishProfile=win-x64
 # Ergebnis: src/UvOptimierer.Ui/bin/Release/net8.0-windows/win-x64/publish/UvOptimierer.Ui.exe
 ```
 
+Wichtig: Nur die Datei im Ordner `publish` ist eigenständig. Die gleichnamige kleine Datei eine
+Ebene höher (`win-x64`) ist nur der Starter und braucht die DLLs daneben.
+
+Beim Veröffentlichen eines Releases auf GitHub baut der Workflow `.github/workflows/release.yml`
+diese Datei automatisch und hängt sie zusammen mit Beispieldatei, Anleitungen und
+`UV_Vergleich.bas` an das Release. Jeder Pull Request wird über `.github/workflows/build.yml`
+gebaut und getestet.
+
 ## Excel-Makro: UV-Vergleich mit Untis
 
 `vba/UV_Vergleich.bas` vergleicht die Untis-Unterrichtsverteilung (Blatt im Aufbau von
