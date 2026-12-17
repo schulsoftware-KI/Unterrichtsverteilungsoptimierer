@@ -107,7 +107,8 @@ außer „Programmdatei neu bauen“ ist angehakt.
 
 `vba/UV_Vergleich.bas` vergleicht die Untis-Unterrichtsverteilung (Blatt im Aufbau von
 `KlassenUV`, mit allen Lehrkräften) mit den Lösungen im Blatt `Klassen` (Lehrer L1–L4).
-Das Modul ist in `Beispieldatei.xlsm` enthalten; dort `UV_Vergleich_Erstellen` starten.
+In `Beispieldatei.xlsm` ist das Modul bereits enthalten; in eigene Arbeitsmappen einmal im
+VBA-Editor (Alt+F11) über *Datei → Datei importieren* holen, dann `UV_Vergleich_Erstellen` starten.
 
 **Tipp – Sicherung vor dem Ersetzen durch „?“:** Bevor in `KlassenUV` die nicht fixierten
 Lehrkräfte gelöscht oder durch „?“ ersetzt werden, das Blatt kopieren (Rechtsklick aufs
@@ -132,8 +133,8 @@ Die Quelltexte in `vba/` sind in Windows-1252 mit CRLF gespeichert (`.gitattribu
 
 ## Excel-Makros: Lehrerliste abgleichen, Bestand und Bilanz
 
-Beide Module sind in `Beispieldatei.xlsm` enthalten (Quelltext in `vba/`). Reihenfolge in der
-Datenvorbereitung:
+Beide Module sind in `Beispieldatei.xlsm` enthalten; in eigene Arbeitsmappen über den VBA-Editor
+(*Datei → Datei importieren*) holen. Reihenfolge in der Datenvorbereitung:
 
 1. `vba/mLehrerlisteAbgleich.bas` → **`Lehrerliste_Abgleichen`**, solange `KlassenUV` noch alle
    Lehrkräfte enthält: nimmt fehlende Lehrkräfte aus `Lehrer Stamm Untis` vor der Zeile `SUMME`
@@ -149,6 +150,13 @@ Datenvorbereitung:
 Für CP-SAT `MaxUeberlast` mindestens auf die `Bilanz Bestand` anheben: Die Grenze gilt hart für die
 Gesamtlast einschließlich des fixierten Unterrichts. `Erlaeuterung_Schreiben` beschreibt die
 Makros im Blatt „Erläuterung“, Teil 4.
+
+## Excel-Makros: Optimierung und nachträgliche Verbesserung
+
+`vba/Unterrichtsoptimierung.bas` ist das Kernmodul der Excel-Makros (Backtracking, Simulated
+Annealing, `NachtraeglicheVerbesserung`). Es legt die Tabellen in den Diagnoseblättern und in
+`FachgruppenLehrer` wie das Programm als sortierbare Excel-Tabellen an. In `Beispieldatei.xlsm`
+enthalten; in eigenen Arbeitsmappen das alte Modul entfernen und die Datei importieren.
 
 ## Build & Ausführung (Entwicklung)
 

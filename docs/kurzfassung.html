@@ -124,7 +124,7 @@ weiterhin mit, z. B. „Lehrerwünsche“.</li>
 Datei <strong>speichern und schließen</strong>.</li>
 </ol>
 <p>Die Makros starten über die Buttons im Blatt „Inhalt“ oder über
-Alt+F8.</p>
+Alt+F8. „Lehrerliste_Abgleichen“ und „Lehrerliste_BestandEintragen“ sind in der Beispieldatei enthalten; in eigene Arbeitsmappen die Dateien <a href="https://github.com/schulsoftware-KI/Unterrichtsverteilungsoptimierer/raw/main/vba/mLehrerlisteAbgleich.bas"><code>vba/mLehrerlisteAbgleich.bas</code></a> und <a href="https://github.com/schulsoftware-KI/Unterrichtsverteilungsoptimierer/raw/main/vba/mLehrerBestand.bas"><code>vba/mLehrerBestand.bas</code></a> im VBA-Editor (Alt+F11) über Datei → Datei importieren holen. Wer die Excel-Makros zum Optimieren nutzt (Backtracking, Simulated Annealing, „NachtraeglicheVerbesserung“), ersetzt in eigenen Arbeitsmappen außerdem das Modul „Unterrichtsoptimierung“ durch <a href="https://github.com/schulsoftware-KI/Unterrichtsverteilungsoptimierer/raw/main/vba/Unterrichtsoptimierung.bas"><code>vba/Unterrichtsoptimierung.bas</code></a> (altes Modul vorher entfernen); dann sind auch dort die Diagnose-Tabellen sortierbar. Alle Module hängen auch am <a href="https://github.com/schulsoftware-KI/Unterrichtsverteilungsoptimierer/releases/latest">Release</a>.</p>
 <h2 id="2-optimieren-im-c-programm">2. Optimieren im C#-Programm</h2>
 <ol type="1">
 <li>UV-Optimierer starten und bei „Datei:“ über <strong>Durchsuchen
@@ -246,7 +246,11 @@ nebeneinander. Passt eine Lösung noch nicht, Parameter anpassen
 (Abschnitt 5) und erneut optimieren.</p>
 <p><strong>Vergleich mit Untis (optional):</strong> Das Makro
 „UV_Vergleich_Erstellen“ zeigt, wo eine Lösung von der Untis-Verteilung
-abweicht. Es ist in der Beispieldatei enthalten. Das Makro braucht die Untis-Verteilung mit allen
+abweicht. In der Beispieldatei ist es bereits enthalten; in eine eigene
+Arbeitsmappe die Datei <a
+href="https://github.com/schulsoftware-KI/Unterrichtsverteilungsoptimierer/raw/main/vba/UV_Vergleich.bas"><code>vba/UV_Vergleich.bas</code></a>
+aus dem Repository einmal im VBA-Editor (Alt+F11) über Datei → Datei
+importieren einfügen. Das Makro braucht die Untis-Verteilung mit allen
 Lehrkräften – am einfachsten die Sicherung „KlassenUV_Untis“ aus
 Abschnitt 1, Schritt 5. Fehlt sie, die Untis-Tabelle „Unterricht-Alle“
 erneut in ein Blatt im Aufbau von „KlassenUV“ einfügen. Dann in der
