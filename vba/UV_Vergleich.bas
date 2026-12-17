@@ -733,17 +733,34 @@ Private Sub KnoepfeSetzen(ws As Worksheet, ByVal spalte As Long)
 End Sub
 
 Private Function NeuesBlatt(ByVal name As String, nach As Worksheet) As Worksheet
-    Dim alt As Worksheet, neu As Worksheet, alteWarnung As Boolean
-    Set alt = BlattOderNichts(name)
-    If Not alt Is Nothing Then
-        alteWarnung = Application.DisplayAlerts
-        Application.DisplayAlerts = False
-        alt.Delete
-        Application.DisplayAlerts = alteWarnung
+    ' Vorhandenes Blatt wird nur geleert, nicht gelöscht: Eigene Knöpfe und Formen,
+    ' die man selbst auf das Blatt gelegt hat, bleiben so erhalten. Entfernt werden
+    ' nur die Tabellen, Zellinhalte und die Sortierknöpfe dieses Makros.
+    Dim ws As Worksheet, lo As ListObject, btn As Object, i As Long
+    Set ws = BlattOderNichts(name)
+    If ws Is Nothing Then
+        Set ws = ThisWorkbook.Worksheets.Add(After:=nach)
+        ws.name = name
+    Else
+        If ws.Visible <> xlSheetVisible Then ws.Visible = xlSheetVisible
+        For i = ws.ListObjects.Count To 1 Step -1
+            Set lo = ws.ListObjects(i)
+            lo.Unlist
+        Next i
+        ws.Cells.Clear
+        ws.Cells.FormatConditions.Delete
+        For i = ws.Buttons.Count To 1 Step -1
+            Set btn = ws.Buttons(i)
+            If IstEigenerKnopf(btn.OnAction) Then btn.Delete
+        Next i
     End If
-    Set neu = ThisWorkbook.Worksheets.Add(After:=nach)
-    neu.Name = name
-    Set NeuesBlatt = neu
+    Set NeuesBlatt = ws
+End Function
+
+Private Function IstEigenerKnopf(ByVal aktion As String) As Boolean
+    IstEigenerKnopf = InStr(1, aktion, "UV_Vergleich_NachLehrer", vbTextCompare) > 0 _
+                   Or InStr(1, aktion, "UV_Vergleich_NachKlasse", vbTextCompare) > 0 _
+                   Or InStr(1, aktion, "UV_Vergleich_NachFach", vbTextCompare) > 0
 End Function
 
 Private Function BlattOderNichts(ByVal name As String) As Worksheet
