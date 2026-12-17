@@ -87,7 +87,7 @@ href="https://github.com/schulsoftware-KI/Unterrichtsverteilungsoptimierer/raw/m
 <ol type="1">
 <li><strong>Unterricht importieren:</strong> In Untis die Tabelle
 „Unterricht-Alle“ öffnen und per Copy &amp; Paste in das Blatt
-„KlassenUV“ einfügen.</li>
+„KlassenUV“ einfügen. Danach alle Unterrichte mit 0 in der Spalte „Wst“ löschen – noch bevor die Sicherung „KlassenUV_Untis“ angelegt wird. Unterrichte mit 0 Wochenstunden stören die Zuordnung: Im UV-Vergleich fehlt sonst bei einzelnen Unterrichten die Lehrkraft der Lösung (Status „nur Untis“).</li>
 <li><strong>Lehrer-Stammdaten einfügen:</strong> Lehrer-Stammdaten aus Untis in das Blatt „Lehrer Stamm Untis“ einfügen.</li>
 <li><strong>Lehrerliste abgleichen:</strong> Zunächst das Makro „Lehrerliste_Abgleichen“ ausführen – solange „KlassenUV“ noch alle Lehrkräfte enthält. Es gleicht die Lehrerliste mit „Lehrer Stamm Untis“ ab: Fehlende Lehrkräfte fügt es vor der Zeile „SUMME“ ein (grün markiert) und trägt bei ihnen schon die Fächer ein, die sie laut „KlassenUV“ unterrichten, dazu die Klassenleitung aus „Stammdaten Klassen“ und die Soll-Anrechnungen. Lehrkräfte, die nicht in den Stammdaten stehen, löscht es nach einer Rückfrage aus der Lehrerliste; Neueinstellungsprofile (Name mit „+“ oder im Blatt „Neueinstellung_Eingabe“) bleiben stehen. Zum Schluss listet das Blatt „Lehrerliste_Abgleich“ alle Änderungen auf; Hinweise mit „bitte prüfen“ (z. B. Soll 0 in Untis) von Hand klären.</li>
 <li><strong>Deputate aktualisieren:</strong> „SollAnrechnungUebertragen“ ausführen.</li>
@@ -396,6 +396,10 @@ wiederholen oder in „Fix“ eintragen</td>
 <td>Den Stand vor dem letzten Lauf enthält
 „&lt;Dateiname&gt;_Sicherung.xlsm“; Ergebnisse, die bleiben sollen,
 vorher als Kopie speichern</td>
+</tr>
+<tr class="odd">
+<td>Im UV-Vergleich fehlt bei einem Unterricht die Lehrkraft der Lösung („nur Untis“), obwohl sie in „Klassen“ steht</td>
+<td>Unterrichte mit 0 in der Spalte „Wst“ in „KlassenUV“ und in „KlassenUV_Untis“ löschen, „Untisimport nach Klassen“ und die Optimierung wiederholen, dann „UV_Vergleich_Erstellen“ erneut starten</td>
 </tr>
 </tbody>
 </table>
