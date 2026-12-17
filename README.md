@@ -94,21 +94,20 @@ Wichtig: Nur die Datei im Ordner `publish` ist eigenständig. Die gleichnamige k
 Ebene höher (`win-x64`) ist nur der Starter und braucht die DLLs daneben.
 
 Beim Veröffentlichen eines Releases auf GitHub baut der Workflow `.github/workflows/release.yml`
-diese Datei automatisch und hängt sie zusammen mit Beispieldatei, Anleitungen und
-`UV_Vergleich.bas` an das Release. Jeder Pull Request wird über `.github/workflows/build.yml`
+diese Datei automatisch und hängt sie zusammen mit Beispieldatei und Anleitungen an das
+Release. Jeder Pull Request wird über `.github/workflows/build.yml`
 gebaut und getestet.
 
 Ändern sich später nur Anleitungen oder Beispieldatei: *Actions → Release-Dateien → Run workflow*,
 bei „Tag“ das Release (z. B. `v2026.12.16`) und bei „Quelle“ `main` eintragen. Der Workflow ersetzt
-dann Anleitungen, Beispieldatei und VBA-Modul im Release; die Programmdatei bleibt unverändert,
+dann Anleitungen und Beispieldatei im Release; die Programmdatei bleibt unverändert,
 außer „Programmdatei neu bauen“ ist angehakt.
 
 ## Excel-Makro: UV-Vergleich mit Untis
 
 `vba/UV_Vergleich.bas` vergleicht die Untis-Unterrichtsverteilung (Blatt im Aufbau von
 `KlassenUV`, mit allen Lehrkräften) mit den Lösungen im Blatt `Klassen` (Lehrer L1–L4).
-In `Beispieldatei.xlsm` ist das Modul bereits enthalten; in eigene Arbeitsmappen einmal im
-VBA-Editor (Alt+F11) über *Datei → Datei importieren* holen, dann `UV_Vergleich_Erstellen` starten.
+Das Modul ist in `Beispieldatei.xlsm` enthalten; dort `UV_Vergleich_Erstellen` starten.
 
 **Tipp – Sicherung vor dem Ersetzen durch „?“:** Bevor in `KlassenUV` die nicht fixierten
 Lehrkräfte gelöscht oder durch „?“ ersetzt werden, das Blatt kopieren (Rechtsklick aufs
@@ -129,13 +128,12 @@ Ergebnis:
 Die Zuordnung folgt `UntisImport_KlassenUV_nach_Klassen` (Klassen an Leerzeichen/Semikolon
 getrennt, „Ignore (i)“ übersprungen, WSt/Wert anteilig); innerhalb gleicher Klasse + Fach wird
 über Fix, dann über die Lehrkraft der gewählten Lösung, dann der Reihe nach gepaart.
-Die Datei ist in Windows-1252 mit CRLF gespeichert (`.gitattributes`: `*.bas -text`), damit der
-VBA-Editor Umlaute korrekt importiert.
+Die Quelltexte in `vba/` sind in Windows-1252 mit CRLF gespeichert (`.gitattributes`: `*.bas -text`).
 
 ## Excel-Makros: Lehrerliste abgleichen, Bestand und Bilanz
 
-Beide Module sind in `Beispieldatei.xlsm` enthalten; in eigene Arbeitsmappen über den VBA-Editor
-(*Datei → Datei importieren*) holen. Reihenfolge in der Datenvorbereitung:
+Beide Module sind in `Beispieldatei.xlsm` enthalten (Quelltext in `vba/`). Reihenfolge in der
+Datenvorbereitung:
 
 1. `vba/mLehrerlisteAbgleich.bas` → **`Lehrerliste_Abgleichen`**, solange `KlassenUV` noch alle
    Lehrkräfte enthält: nimmt fehlende Lehrkräfte aus `Lehrer Stamm Untis` vor der Zeile `SUMME`
@@ -149,8 +147,8 @@ Beide Module sind in `Beispieldatei.xlsm` enthalten; in eigene Arbeitsmappen üb
    damit das Programm weiterhin `MaxUeberlast`/`MaxUnterlast` findet.
 
 Für CP-SAT `MaxUeberlast` mindestens auf die `Bilanz Bestand` anheben: Die Grenze gilt hart für die
-Gesamtlast einschließlich des fixierten Unterrichts. `vba/Erlaeuterung.bas` ist die aktualisierte
-Fassung von `Erlaeuterung_Schreiben` mit Teil 4 zu diesen Makros.
+Gesamtlast einschließlich des fixierten Unterrichts. `Erlaeuterung_Schreiben` beschreibt die
+Makros im Blatt „Erläuterung“, Teil 4.
 
 ## Build & Ausführung (Entwicklung)
 
