@@ -94,13 +94,13 @@ Wichtig: Nur die Datei im Ordner `publish` ist eigenständig. Die gleichnamige k
 Ebene höher (`win-x64`) ist nur der Starter und braucht die DLLs daneben.
 
 Beim Veröffentlichen eines Releases auf GitHub baut der Workflow `.github/workflows/release.yml`
-diese Datei automatisch und hängt sie zusammen mit Beispieldatei und Anleitungen an das
-Release. Jeder Pull Request wird über `.github/workflows/build.yml`
+diese Datei automatisch und hängt sie zusammen mit Beispieldatei, Anleitungen und den
+VBA-Modulen aus `vba/` an das Release. Jeder Pull Request wird über `.github/workflows/build.yml`
 gebaut und getestet.
 
 Ändern sich später nur Anleitungen oder Beispieldatei: *Actions → Release-Dateien → Run workflow*,
 bei „Tag“ das Release (z. B. `v2026.12.16`) und bei „Quelle“ `main` eintragen. Der Workflow ersetzt
-dann Anleitungen und Beispieldatei im Release; die Programmdatei bleibt unverändert,
+dann Anleitungen, Beispieldatei und VBA-Module im Release; die Programmdatei bleibt unverändert,
 außer „Programmdatei neu bauen“ ist angehakt.
 
 ## Excel-Makro: UV-Vergleich mit Untis

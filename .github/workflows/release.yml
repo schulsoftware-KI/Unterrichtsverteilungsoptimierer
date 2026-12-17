@@ -17,7 +17,7 @@ on:
         description: "Tag des Releases, dessen Dateien ersetzt werden (z. B. v2026.12.16)"
         required: true
       quelle:
-        description: "Zweig oder Tag, aus dem Anleitungen und Beispieldatei kommen"
+        description: "Zweig oder Tag, aus dem Anleitungen, Beispieldatei und VBA-Module kommen"
         required: true
         default: main
       programm_neu_bauen:
@@ -78,9 +78,10 @@ jobs:
           Copy-Item "Kurzfassung UV-Erstellung.docx" "release/Kurzfassung-UV-Erstellung.docx"
           Copy-Item "Makro-Uebersicht.docx" "release/Makro-Uebersicht.docx"
           Copy-Item "Tabellen-Uebersicht.docx" "release/Tabellen-Uebersicht.docx"
+          # VBA-Module zum Importieren in eigene Arbeitsmappen (in der Beispieldatei schon enthalten)
+          Copy-Item "vba/UV_Vergleich.bas" "release/UV_Vergleich.bas"
+          Copy-Item "vba/mLehrerlisteAbgleich.bas" "release/mLehrerlisteAbgleich.bas"
+          Copy-Item "vba/mLehrerBestand.bas" "release/mLehrerBestand.bas"
+          Copy-Item "vba/Unterrichtsoptimierung.bas" "release/Unterrichtsoptimierung.bas"
           Get-ChildItem release | ForEach-Object { Write-Host "→ $($_.Name)" }
           gh release upload $env:TAG (Get-ChildItem release).FullName --clobber
-          # Einzelne VBA-Module gehören nicht mehr ans Release (sie stecken in der Beispieldatei).
-          gh release view $env:TAG --json assets --jq '.assets[].name' |
-            Where-Object { $_ -like '*.bas' } |
-            ForEach-Object { Write-Host "entferne $_"; gh release delete-asset $env:TAG $_ --yes }
