@@ -80,3 +80,7 @@ jobs:
           Copy-Item "Tabellen-Uebersicht.docx" "release/Tabellen-Uebersicht.docx"
           Get-ChildItem release | ForEach-Object { Write-Host "→ $($_.Name)" }
           gh release upload $env:TAG (Get-ChildItem release).FullName --clobber
+          # Einzelne VBA-Module gehören nicht mehr ans Release (sie stecken in der Beispieldatei).
+          gh release view $env:TAG --json assets --jq '.assets[].name' |
+            Where-Object { $_ -like '*.bas' } |
+            ForEach-Object { Write-Host "entferne $_"; gh release delete-asset $env:TAG $_ --yes }
