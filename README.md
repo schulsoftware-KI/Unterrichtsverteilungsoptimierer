@@ -132,6 +132,26 @@ getrennt, „Ignore (i)“ übersprungen, WSt/Wert anteilig); innerhalb gleicher
 Die Datei ist in Windows-1252 mit CRLF gespeichert (`.gitattributes`: `*.bas -text`), damit der
 VBA-Editor Umlaute korrekt importiert.
 
+## Excel-Makros: Lehrerliste abgleichen, Bestand und Bilanz
+
+Beide Module sind in `Beispieldatei.xlsm` enthalten; in eigene Arbeitsmappen über den VBA-Editor
+(*Datei → Datei importieren*) holen. Reihenfolge in der Datenvorbereitung:
+
+1. `vba/mLehrerlisteAbgleich.bas` → **`Lehrerliste_Abgleichen`**, solange `KlassenUV` noch alle
+   Lehrkräfte enthält: nimmt fehlende Lehrkräfte aus `Lehrer Stamm Untis` vor der Zeile `SUMME`
+   auf (Fächer aus `KlassenUV`, Klassenleitung aus `Stammdaten Klassen`, Soll-Anrechnungen),
+   löscht nach Rückfrage Lehrkräfte ohne Stammdaten (Neueinstellungsprofile bleiben) und listet
+   alle Änderungen im Blatt `Lehrerliste_Abgleich`.
+2. `vba/mLehrerBestand.bas` → **`Lehrerliste_BestandEintragen`**, erst nachdem in `KlassenUV` die
+   nicht fixierten Lehrkräfte gelöscht sind: schreibt `Wert Bestand` (Summe „Wert =“ je Lehrkraft)
+   und `Bilanz Bestand` (= Wert Bestand − Soll-Anrechnungen, Überlast positiv) rechts neben
+   `Soll-Anrechnungen`. Die Überschriften enthalten bewusst weder „Überlast“ noch „Unterlast“,
+   damit das Programm weiterhin `MaxUeberlast`/`MaxUnterlast` findet.
+
+Für CP-SAT `MaxUeberlast` mindestens auf die `Bilanz Bestand` anheben: Die Grenze gilt hart für die
+Gesamtlast einschließlich des fixierten Unterrichts. `vba/Erlaeuterung.bas` ist die aktualisierte
+Fassung von `Erlaeuterung_Schreiben` mit Teil 4 zu diesen Makros.
+
 ## Build & Ausführung (Entwicklung)
 
 > Voraussetzungen zum Bauen aus dem Quellcode: .NET SDK 8.0 und Internetzugang beim ersten Build (NuGet stellt
