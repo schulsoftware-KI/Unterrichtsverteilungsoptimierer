@@ -22,7 +22,9 @@ Option Explicit
 ' "i" in "Ignore (i)" uebersprungen und WSt/Wert anteilig verteilt. Innerhalb
 ' gleicher Klasse + gleichem Fach werden die Eintraege zuerst ueber die
 ' fixierte Lehrkraft, dann ueber die Lehrkraft der gewaehlten Loesung und
-' zuletzt der Reihe nach gepaart.
+' zuletzt der Reihe nach gepaart. Was danach ohne Partner bleibt, wird noch
+' ueber gleiches Fach und eine Klasse aus derselben Untis-Klassenangabe
+' gepaart (z. B. Untis "AG 7", in "Klassen" zweimal "AG").
 ' ==========================================================================
 
 Private Const BLATT_KLASSEN As String = "Klassen"
@@ -51,6 +53,7 @@ Private Const AE_ABGEGEBEN As String = "abgegeben"
 Private nU As Long
 Private uKlasse() As String, uFach() As String, uLehrer() As String
 Private uWst() As Double, uWert() As Double, uZeile() As Long
+Private uKlRoh() As String              ' Klassenangabe der Untis-Zeile
 
 ' ---- Eintraege aus "Klassen" ----
 Private nK As Long
@@ -188,6 +191,7 @@ Private Function LiesUntis(ws As Worksheet) As Boolean
     kap = (lastR - hRow) * 4 + 10
     ReDim uKlasse(1 To kap): ReDim uFach(1 To kap): ReDim uLehrer(1 To kap)
     ReDim uWst(1 To kap): ReDim uWert(1 To kap): ReDim uZeile(1 To kap)
+    ReDim uKlRoh(1 To kap)
     nU = 0
 
     For r = hRow + 1 To lastR
@@ -216,6 +220,7 @@ Private Function LiesUntis(ws As Worksheet) As Boolean
                     ReDim Preserve uKlasse(1 To kap): ReDim Preserve uFach(1 To kap)
                     ReDim Preserve uLehrer(1 To kap): ReDim Preserve uWst(1 To kap)
                     ReDim Preserve uWert(1 To kap): ReDim Preserve uZeile(1 To kap)
+                    ReDim Preserve uKlRoh(1 To kap)
                 End If
                 uKlasse(nU) = Trim$(klA(ki))
                 uFach(nU) = fV
@@ -223,6 +228,7 @@ Private Function LiesUntis(ws As Worksheet) As Boolean
                 uWst(nU) = wV / nKl
                 uWert(nU) = wertV / nKl
                 uZeile(nU) = r
+                uKlRoh(nU) = kr
             End If
         Next ki
 NaechsteZeile:
@@ -311,7 +317,68 @@ Private Sub PaareBilden(ByVal sel As Long)
     For Each key In dicK.Keys
         If Not dicU.Exists(key) Then PaareFuerSchluessel Nothing, dicK(key), sel
     Next key
+    RestePaaren sel
 End Sub
+
+Private Sub RestePaaren(ByVal sel As Long)
+    ' 4) Eintraege, die nach Klasse + Fach keinen Partner gefunden haben, weil die
+    '    Klasse in "Klassen" anders steht als in Untis (z. B. Untis "AG 7", in
+    '    "Klassen" zweimal "AG"): gleiches Fach und eine Klasse aus derselben
+    '    Untis-Klassenangabe -> doch als Paar werten. Bevorzugt wird dabei
+    '    gleiche fixierte Lehrkraft, dann gleiche Lehrkraft der Loesung, dann
+    '    gleiche WSt.
+    Dim p As Long, q As Long, besterQ As Long, punkte As Long, besterP As Long
+    Dim weg() As Boolean, n As Long
+    If nP = 0 Then Exit Sub
+    ReDim weg(1 To nP)
+    For p = 1 To nP
+        If pK(p) = 0 And pU(p) > 0 Then
+            besterQ = 0: besterP = -1
+            For q = 1 To nP
+                If Not weg(q) And pU(q) = 0 And pK(q) > 0 Then
+                    If StrComp(UCase$(NormLeer(kFach(pK(q)))), UCase$(uFach(pU(p))), vbTextCompare) = 0 Then
+                        If KlasseInAngabe(kKlasse(pK(q)), uKlRoh(pU(p))) _
+                           Or KlasseInAngabe(uKlasse(pU(p)), kKlasse(pK(q))) Then
+                            punkte = 0
+                            If kFix(pK(q)) <> KEIN Then
+                                If GleicheLehrkraft(kFix(pK(q)), uLehrer(pU(p))) Then punkte = punkte + 4
+                            End If
+                            If GleicheLehrkraft(kL(pK(q), sel), uLehrer(pU(p))) Then punkte = punkte + 2
+                            If Abs(kWst(pK(q)) - uWst(pU(p))) < 0.001 Then punkte = punkte + 1
+                            If punkte > besterP Then besterP = punkte: besterQ = q
+                        End If
+                    End If
+                End If
+            Next q
+            If besterQ > 0 Then
+                pK(p) = pK(besterQ)
+                weg(besterQ) = True
+            End If
+        End If
+    Next p
+    n = 0
+    For p = 1 To nP
+        If Not weg(p) Then
+            n = n + 1
+            pU(n) = pU(p): pK(n) = pK(p)
+        End If
+    Next p
+    nP = n
+End Sub
+
+Private Function KlasseInAngabe(ByVal klasse As String, ByVal angabe As String) As Boolean
+    ' True, wenn "klasse" eine der Klassen in "angabe" ist (getrennt durch
+    ' Leerzeichen, Semikolon oder Komma).
+    Dim t As Variant
+    klasse = UCase$(Trim$(klasse))
+    If klasse = "" Then Exit Function
+    For Each t In Split(NormLeer(Replace(Replace(angabe, ";", " "), ",", " ")), " ")
+        If UCase$(Trim$(CStr(t))) = klasse Then
+            KlasseInAngabe = True
+            Exit Function
+        End If
+    Next t
+End Function
 
 Private Sub PaareFuerSchluessel(ByVal cu As Object, ByVal ck As Object, ByVal sel As Long)
     Dim na As Long, nb As Long, i As Long, j As Long
