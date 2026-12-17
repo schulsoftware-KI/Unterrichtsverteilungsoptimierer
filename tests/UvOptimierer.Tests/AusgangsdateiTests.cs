@@ -31,6 +31,8 @@ public class AusgangsdateiTests
             string sicherung = ArbeitsmappeSchreiber.SichereKopie(datei);
             ArbeitsmappeSchreiber.PruefeSchreibbar(datei);
             new ArbeitsmappeSchreiber().SchreibeUndSpeichere(datei, datei, k, erg, nurBeste: true, parameterSchreiben: false);
+            // Ein zweiter Lauf legt die Diagnose-Tabellen neu an, ohne Namenskonflikt.
+            new ArbeitsmappeSchreiber().SchreibeUndSpeichere(datei, datei, k, erg, nurBeste: true, parameterSchreiben: false);
 
             Assert.Equal(Path.Combine(ordner, "Mappe_Sicherung.xlsm"), sicherung);
             Assert.Equal(dateiVorher, File.ReadAllBytes(sicherung));
@@ -42,6 +44,16 @@ public class AusgangsdateiTests
             int cL1 = ws.Row(1).CellsUsed().First(c => c.GetString() == "Lehrer (L1)").Address.ColumnNumber;
             Assert.Equal(name, ws.Cell(k.Eintraege[0].Zeile, cL1).GetString());
             Assert.True(wb.Worksheets.Contains("Diagnose1"));
+
+            // Diagnose-Tabellen lassen sich über die Spaltenköpfe sortieren und filtern.
+            var diag = wb.Worksheet("Diagnose1");
+            var auslastung = diag.Tables.FirstOrDefault(t => t.Name == "tblDiagnose1_Auslastung");
+            Assert.NotNull(auslastung);
+            Assert.True(auslastung!.ShowAutoFilter);
+            Assert.Equal("Lehrer", auslastung.HeadersRow().Cell(1).GetString());
+            Assert.Equal(k.NL, auslastung.DataRange.RowCount());
+            Assert.Contains(diag.Tables, t => t.Name == "tblDiagnose1_NichtBelegt");
+            Assert.Contains(wb.Worksheet("FachgruppenLehrer").Tables, t => t.Name == "tblFachgruppenLehrer_Faecher");
         }
         finally
         {
