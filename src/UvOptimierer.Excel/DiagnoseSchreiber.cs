@@ -111,6 +111,22 @@ public sealed class DiagnoseSchreiber
         }
     }
 
+    /// <summary>
+    /// Macht aus Kopfzeile und Datenzeilen eine Excel-Tabelle, damit sich die Spalten über die
+    /// Pfeile im Spaltenkopf sortieren und filtern lassen. Ohne Tabellenformat, damit die
+    /// Farben der Zeilen erhalten bleiben. Ohne Datenzeile entsteht keine Tabelle.
+    /// </summary>
+    private static void AlsTabelle(IXLWorksheet ws, int kopfZeile, int letzteZeile, int spalten, string teil)
+    {
+        if (letzteZeile <= kopfZeile) return;
+        var t = ws.Range(kopfZeile, 1, letzteZeile, spalten).CreateTable(TabellenName(ws, teil));
+        t.Theme = XLTableTheme.None;
+        t.ShowRowStripes = false;
+        t.ShowAutoFilter = true;
+    }
+
+    internal static string TabellenName(IXLWorksheet ws, string teil) => $"tbl{ws.Name}_{teil}";
+
     private static void FarbeZeile(IXLWorksheet ws, int row, int von, int bis, XLColor farbe)
     {
         var r = ws.Range(ws.Cell(row, von), ws.Cell(row, bis));
@@ -144,6 +160,7 @@ public sealed class DiagnoseSchreiber
 
         // ---- 1. LEHRERAUSLASTUNG ----
         SectionHeader(ws, zRow, "1. LEHRERAUSLASTUNG", CH, 8); zRow++;
+        int kopf1 = zRow;
         TableHeader(ws, zRow,
             new[] { "Lehrer", "Ist (Wert)", "Soll (Wert)", "Ist-Soll", "+/-Tol?", "Klassen", "Status" }, CSH);
         zRow++;
@@ -187,6 +204,7 @@ public sealed class DiagnoseSchreiber
             gSoll += soll; gIst += ist;
             zRow++;
         }
+        AlsTabelle(ws, kopf1, zRow - 1, 7, "Auslastung");   // GESAMT bleibt unter der Tabelle
         ws.Cell(zRow, 1).Value = "GESAMT"; ws.Cell(zRow, 1).Style.Font.Bold = true;
         SetzeZahl(ws, zRow, 2, gIst, "0.00"); ws.Cell(zRow, 2).Style.Font.Bold = true;
         SetzeZahl(ws, zRow, 3, gSoll, "0.00"); ws.Cell(zRow, 3).Style.Font.Bold = true;
@@ -208,6 +226,7 @@ public sealed class DiagnoseSchreiber
         }
         else
         {
+            int kopf2 = zRow;
             TableHeader(ws, zRow, new[] { "Klasse", "Fach", "WSt", "Grund" }, CSH); zRow++;
             for (int e = 0; e < k.NE; e++)
             {
@@ -219,11 +238,13 @@ public sealed class DiagnoseSchreiber
                 ws.Cell(zRow, 4).Value = "Kein Lehrer zugewiesen (kein qualifizierter Lehrer oder Kapazitaet erschoepft)";
                 FarbeZeile(ws, zRow, 1, 4, CFe); zRow++;
             }
+            AlsTabelle(ws, kopf2, zRow - 1, 4, "NichtBelegt");
             zRow++;
         }
 
         // ---- 3. WUNSCH-ANALYSE ----
         SectionHeader(ws, zRow, "3. WUNSCH-ANALYSE", CH, 6); zRow++;
+        int kopf3 = zRow;
         TableHeader(ws, zRow,
             new[] { "Lehrer", "Art", "Klasse", "Prio", "Erfuellt?", "Bemerkung" }, CSH);
         zRow++;
@@ -298,6 +319,10 @@ public sealed class DiagnoseSchreiber
             ws.Cell(zRow, 1).Style.Font.Italic = true;
             zRow++;
         }
+        else
+        {
+            AlsTabelle(ws, kopf3, zRow - 1, 6, "Wuensche");
+        }
         zRow++;
 
         ws.Column(1).Width = 16; ws.Column(2).Width = 12; ws.Column(3).Width = 16;
@@ -309,6 +334,7 @@ public sealed class DiagnoseSchreiber
         SectionHeader(ws, zRow, "4. UEBERLAST-VERTEILUNG NACH FACHGRUPPE", CH, 8); zRow++;
         ws.Cell(zRow, 1).Value = "Je Fachgruppe: absolute Ueberlast-WSt aller betroffenen Lehrer + 50%-Anteil";
         ws.Cell(zRow, 1).Style.Font.Italic = true; zRow++;
+        int kopf4 = zRow;
         TableHeader(ws, zRow,
             new[] { "Fachgruppe", "Ueberlast gesamt (WSt)", "50%-Anteil (WSt)", "Betroffene Lehrer" }, CSH);
         zRow++;
@@ -365,6 +391,7 @@ public sealed class DiagnoseSchreiber
             FarbeZeile(ws, zRow, 1, 4, col);
             zRow++;
         }
+        AlsTabelle(ws, kopf4, zRow - 1, 4, "Ueberlast");
 
         // ---- 5. ABWEICHUNG VON DER BESTANDSVERTEILUNG (nur wenn ein Bestand geladen ist) ----
         if (Referenz.Aktiv(k))
@@ -387,6 +414,7 @@ public sealed class DiagnoseSchreiber
             }
             else
             {
+                int kopf5 = zRow;
                 TableHeader(ws, zRow, new[] { "Klasse", "Fach", "WSt", "Bestand", "Lösung" }, CSH); zRow++;
                 for (int e = 0; e < k.NE; e++)
                 {
@@ -401,6 +429,7 @@ public sealed class DiagnoseSchreiber
                     FarbeZeile(ws, zRow, 1, 5, Regeln.IstBelegt(loes.Zuweisung[e]) ? CWa : CFe);
                     zRow++;
                 }
+                AlsTabelle(ws, kopf5, zRow - 1, 5, "Abweichung");
             }
         }
     }
@@ -542,6 +571,7 @@ public sealed class DiagnoseSchreiber
         int zRow = 1;
 
         SectionHeader(ws, zRow, "FACHGRUPPEN JE LEHRER", CH, 5); zRow += 2;
+        int kopfZeile = zRow;
         var kopf = new[] { "Lehrer", "Soll-WSt", "Fachgruppen (Engpass-relevant)", "Alle eingetragenen Faecher", "Anzahl Gruppen" };
         for (int j = 0; j < kopf.Length; j++)
         {
@@ -580,6 +610,7 @@ public sealed class DiagnoseSchreiber
                 FarbeZeile(ws, zRow, 1, 5, rc);
             zRow++;
         }
+        AlsTabelle(ws, kopfZeile, zRow - 1, 5, "Faecher");
 
         ws.Column(1).Width = 20; ws.Column(2).Width = 10; ws.Column(3).Width = 40;
         ws.Column(4).Width = 50; ws.Column(5).Width = 14;
