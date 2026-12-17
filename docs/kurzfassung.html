@@ -88,6 +88,9 @@ href="https://github.com/schulsoftware-KI/Unterrichtsverteilungsoptimierer/raw/m
 <li><strong>Unterricht importieren:</strong> In Untis die Tabelle
 „Unterricht-Alle“ öffnen und per Copy &amp; Paste in das Blatt
 „KlassenUV“ einfügen.</li>
+<li><strong>Lehrer-Stammdaten einfügen:</strong> Lehrer-Stammdaten aus Untis in das Blatt „Lehrer Stamm Untis“ einfügen.</li>
+<li><strong>Lehrerliste abgleichen:</strong> Zunächst das Makro „Lehrerliste_Abgleichen“ ausführen – solange „KlassenUV“ noch alle Lehrkräfte enthält. Es gleicht die Lehrerliste mit „Lehrer Stamm Untis“ ab: Fehlende Lehrkräfte fügt es vor der Zeile „SUMME“ ein (grün markiert) und trägt bei ihnen schon die Fächer ein, die sie laut „KlassenUV“ unterrichten, dazu die Klassenleitung aus „Stammdaten Klassen“ und die Soll-Anrechnungen. Lehrkräfte, die nicht in den Stammdaten stehen, löscht es nach einer Rückfrage aus der Lehrerliste; Neueinstellungsprofile (Name mit „+“ oder im Blatt „Neueinstellung_Eingabe“) bleiben stehen. Zum Schluss listet das Blatt „Lehrerliste_Abgleich“ alle Änderungen auf; Hinweise mit „bitte prüfen“ (z. B. Soll 0 in Untis) von Hand klären.</li>
+<li><strong>Deputate aktualisieren:</strong> „SollAnrechnungUebertragen“ ausführen.</li>
 <li><strong>Sicherung anlegen (empfohlen):</strong> Bevor Lehrkräfte
 gelöscht oder durch „?“ ersetzt werden, das Blatt „KlassenUV“ kopieren
 (Rechtsklick auf das Blattregister → Verschieben oder kopieren → Kopie
@@ -100,20 +103,12 @@ soll (Abschnitt 2).</li>
 „Lehrer“ nur die fest vorgegebenen Lehrkräfte stehen lassen, alle
 anderen löschen oder durch „?“ ersetzen. Nicht benötigte Zeilen ganz
 löschen.</li>
+<li><strong>Bestand und Bilanz eintragen:</strong> Erst jetzt – nachdem in „KlassenUV“ die Lehrkräfte gelöscht sind, die ihren Bestandsunterricht nicht zwingend behalten müssen – das Makro „Lehrerliste_BestandEintragen“ ausführen. Es summiert je Lehrkraft den Wert des verbliebenen, also fixierten Unterrichts (Spalte „Wert =“) in die Spalte „Wert Bestand“ rechts neben „Soll-Anrechnungen“. Daneben steht die „Bilanz Bestand“ = Wert Bestand − Soll-Anrechnungen: positiv = Überlast, negativ = Unterlast. Vor dem Löschen gestartet, würde das Makro auch Unterricht mitzählen, der neu verteilt wird. Es darf beliebig oft laufen und füllt die beiden Spalten dann neu.</li>
+<li><strong>MaxUeberlast anpassen (für CP-SAT):</strong> Wer mit CP-SAT optimiert, muss „MaxUeberlast“ an die Bilanz des fixierten Bestands anpassen: Ist bei einer Lehrkraft die „Bilanz Bestand“ größer als ihr Wert in „MaxUeberlast“, diesen mindestens auf die Bilanz anheben. CP-SAT behandelt „MaxUeberlast“ als harte Grenze für die gesamte Last einschließlich des fixierten Unterrichts. Liegt schon der Bestand darüber, erhält die Lehrkraft keine weitere Stunde, und Stunden, die nur sie übernehmen könnte, bleiben unbesetzt.</li>
 <li><strong>Nach „Klassen“ übertragen:</strong> Makro „Untisimport nach
 Klassen“ ausführen. Die vorgegebenen Lehrkräfte stehen danach in der
 Spalte „Fix“ – nur dort wirkt eine Fixierung.</li>
-<li><strong>Deputate aktualisieren:</strong> Lehrer-Stammdaten aus Untis
-in „Lehrer Stamm Untis“ einfügen und „SollAnrechnungUebertragen“
-ausführen.</li>
-<li><strong>Lehrerliste prüfen:</strong> je Lehrkraft die Fächer („Fach
-1“ bis „Fach 20“, genau wie in „Klassen“ geschrieben) und die
-Klassenleitung; „MaxUeberlast“/„MaxUnterlast“ nur füllen, wo eine feste
-Grenze gelten muss: Ein Wert gilt in CP-SAT immer hart, auch bei „Harte
-Toleranzgrenzen“ = 0; leere Zelle = keine Grenze, 0 = genau das Soll. In
-der Beispieldatei sind beide Spalten mit 1 vorbelegt – für eigene Daten
-leeren. Bei nummerierten Fächern reicht ein Eintrag wie „D G1“ für alle
-„D G…“.</li>
+<li><strong>Lehrerliste prüfen:</strong> je Lehrkraft die Fächer („Fach 1“ bis „Fach 20“, genau wie in „Klassen“ geschrieben; bei neu aufgenommenen Lehrkräften die übernommenen Fächer um weitere Lehrbefähigungen ergänzen) und die Klassenleitung; „MaxUeberlast“/„MaxUnterlast“ nur füllen, wo eine feste Grenze gelten muss: Ein Wert gilt in CP-SAT immer hart, auch bei „Harte Toleranzgrenzen“ = 0; leere Zelle = keine Grenze, 0 = genau das Soll. In der Beispieldatei sind beide Spalten mit 1 vorbelegt – für eigene Daten leeren. Bei nummerierten Fächern reicht ein Eintrag wie „D G1“ für alle „D G…“.</li> 
 <li><strong>Wünsche pflegen:</strong> im Blatt „Lehrerwünsche“: Klasse
 angeben, Fach optional (leer = alle Fächer der Klasse). Prio 1 =
 schwach, 3 = dringend; Anti-Wunsch Prio 3 = absolutes Verbot.</li>
@@ -129,7 +124,7 @@ weiterhin mit, z. B. „Lehrerwünsche“.</li>
 Datei <strong>speichern und schließen</strong>.</li>
 </ol>
 <p>Die Makros starten über die Buttons im Blatt „Inhalt“ oder über
-Alt+F8.</p>
+Alt+F8. „Lehrerliste_Abgleichen“ und „Lehrerliste_BestandEintragen“ sind in der Beispieldatei enthalten; in eigene Arbeitsmappen die Dateien <a href="https://github.com/schulsoftware-KI/Unterrichtsverteilungsoptimierer/raw/main/vba/mLehrerlisteAbgleich.bas"><code>vba/mLehrerlisteAbgleich.bas</code></a> und <a href="https://github.com/schulsoftware-KI/Unterrichtsverteilungsoptimierer/raw/main/vba/mLehrerBestand.bas"><code>vba/mLehrerBestand.bas</code></a> im VBA-Editor (Alt+F11) über Datei → Datei importieren holen.</p>
 <h2 id="2-optimieren-im-c-programm">2. Optimieren im C#-Programm</h2>
 <ol type="1">
 <li>UV-Optimierer starten und bei „Datei:“ über <strong>Durchsuchen
@@ -205,7 +200,7 @@ Wochenstunden anders vergibt, und ändert nur dort, wo es sich für
 Regeln, Besetzung oder Last lohnt.</p>
 <ol type="1">
 <li><strong>Bestand bereitstellen:</strong> am einfachsten die Sicherung
-„KlassenUV_Untis“ aus Abschnitt 1, Schritt 2. Möglich ist jedes Blatt im
+„KlassenUV_Untis“ aus Abschnitt 1, Schritt 5. Möglich ist jedes Blatt im
 Aufbau von „KlassenUV“ oder von „Klassen“, z. B. eine Kopie von
 „Klassen“ aus einem früheren Lauf.</li>
 <li><strong>Parameter setzen:</strong> im Blatt „Parameter“ die beiden
@@ -257,7 +252,7 @@ href="https://github.com/schulsoftware-KI/Unterrichtsverteilungsoptimierer/raw/m
 aus dem Repository einmal im VBA-Editor (Alt+F11) über Datei → Datei
 importieren einfügen. Das Makro braucht die Untis-Verteilung mit allen
 Lehrkräften – am einfachsten die Sicherung „KlassenUV_Untis“ aus
-Abschnitt 1, Schritt 2. Fehlt sie, die Untis-Tabelle „Unterricht-Alle“
+Abschnitt 1, Schritt 5. Fehlt sie, die Untis-Tabelle „Unterricht-Alle“
 erneut in ein Blatt im Aufbau von „KlassenUV“ einfügen. Dann in der
 Datei mit den Lösungen Alt+F8 → „UV_Vergleich_Erstellen“ starten; als
 Vergleichsblatt ist „KlassenUV_Untis“ vorgeschlagen (fehlt es,

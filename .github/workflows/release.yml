@@ -79,5 +79,7 @@ jobs:
           Copy-Item "Makro-Uebersicht.docx" "release/Makro-Uebersicht.docx"
           Copy-Item "Tabellen-Uebersicht.docx" "release/Tabellen-Uebersicht.docx"
           Copy-Item "vba/UV_Vergleich.bas" "release/UV_Vergleich.bas"
+          Copy-Item "vba/mLehrerlisteAbgleich.bas" "release/mLehrerlisteAbgleich.bas"
+          Copy-Item "vba/mLehrerBestand.bas" "release/mLehrerBestand.bas"
           Get-ChildItem release | ForEach-Object { Write-Host "→ $($_.Name)" }
           gh release upload $env:TAG (Get-ChildItem release).FullName --clobber
