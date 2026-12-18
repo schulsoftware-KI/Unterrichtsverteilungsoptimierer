@@ -85,7 +85,7 @@ href="https://github.com/schulsoftware-KI/Unterrichtsverteilungsoptimierer/raw/m
 </ul>
 <h2 id="1-daten-in-excel-vorbereiten">1. Daten in Excel vorbereiten</h2>
 <ol type="1">
-<li><strong>Unterricht importieren:</strong> In Untis die Tabelle
+<li><strong>Unterricht importieren:</strong> Zu Beginn in Untis die Unterrichte, die auf mehrere Unterrichtsnummern verteilt sind, zu einer Unterrichtsnummer zusammenfassen, damit sie nur eine einzige Lehrkraft zugewiesen bekommen. In Untis die Tabelle
 „Unterricht-Alle“ öffnen und per Copy &amp; Paste in das Blatt
 „KlassenUV“ einfügen. Danach alle Unterrichte mit 0 in der Spalte „Wst“ löschen – noch bevor die Sicherung „KlassenUV_Untis“ angelegt wird. Unterrichte mit 0 Wochenstunden stören die Zuordnung: Im UV-Vergleich fehlt sonst bei einzelnen Unterrichten die Lehrkraft der Lösung (Status „nur Untis“).</li>
 <li><strong>Lehrer-Stammdaten einfügen:</strong> Lehrer-Stammdaten aus Untis in das Blatt „Lehrer Stamm Untis“ einfügen.</li>
@@ -400,6 +400,10 @@ vorher als Kopie speichern</td>
 <tr class="odd">
 <td>Im UV-Vergleich fehlt bei einem Unterricht die Lehrkraft der Lösung („nur Untis“), obwohl sie in „Klassen“ steht</td>
 <td>Unterrichte mit 0 in der Spalte „Wst“ in „KlassenUV“ und in „KlassenUV_Untis“ löschen, „Untisimport nach Klassen“ und die Optimierung wiederholen, dann „UV_Vergleich_Erstellen“ erneut starten</td>
+</tr>
+<tr class="even">
+<td>Ein Unterricht bekommt in der Lösung mehrere verschiedene Lehrkräfte</td>
+<td>In Untis zu einer Unterrichtsnummer zusammenfassen, neu exportieren und den Ablauf ab dem Import wiederholen</td>
 </tr>
 </tbody>
 </table>
